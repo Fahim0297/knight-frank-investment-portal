@@ -17,11 +17,11 @@ Built for the Knight Frank AI & Technology Developer Intern technical challenge.
 
 ## Getting started
 
-Requires Node 22+ and a Postgres database (a free [Neon](https://neon.tech) database works, or Postgres on your machine).
+Requires Node 22+ and a Postgres database. A free [Neon](https://neon.tech) database works (no card needed), or Postgres on your machine.
 
 ```bash
 npm install
-cp .env.example .env.local     # then set DATABASE_URL
+cp .env.example .env.local     # then paste in the two Neon connection strings
 npm run db:setup               # create tables and load the data
 npm run dev                    # http://localhost:3000
 ```
