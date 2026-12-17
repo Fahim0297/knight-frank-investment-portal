@@ -1,0 +1,132 @@
+[
+  {
+    "code": "GB",
+    "name": "United Kingdom",
+    "region_id": "uk"
+  },
+  {
+    "code": "AE",
+    "name": "United Arab Emirates",
+    "region_id": "middle-east"
+  },
+  {
+    "code": "SA",
+    "name": "Saudi Arabia",
+    "region_id": "middle-east"
+  },
+  {
+    "code": "QA",
+    "name": "Qatar",
+    "region_id": "middle-east"
+  },
+  {
+    "code": "BH",
+    "name": "Bahrain",
+    "region_id": "middle-east"
+  },
+  {
+    "code": "EG",
+    "name": "Egypt",
+    "region_id": "middle-east"
+  },
+  {
+    "code": "DE",
+    "name": "Germany",
+    "region_id": "europe"
+  },
+  {
+    "code": "NL",
+    "name": "Netherlands",
+    "region_id": "europe"
+  },
+  {
+    "code": "FR",
+    "name": "France",
+    "region_id": "europe"
+  },
+  {
+    "code": "ES",
+    "name": "Spain",
+    "region_id": "europe"
+  },
+  {
+    "code": "IT",
+    "name": "Italy",
+    "region_id": "europe"
+  },
+  {
+    "code": "IE",
+    "name": "Ireland",
+    "region_id": "europe"
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "region_id": "europe"
+  },
+  {
+    "code": "SG",
+    "name": "Singapore",
+    "region_id": "asia"
+  },
+  {
+    "code": "JP",
+    "name": "Japan",
+    "region_id": "asia"
+  },
+  {
+    "code": "HK",
+    "name": "Hong Kong",
+    "region_id": "asia"
+  },
+  {
+    "code": "IN",
+    "name": "India",
+    "region_id": "asia"
+  },
+  {
+    "code": "AU",
+    "name": "Australia",
+    "region_id": "australia"
+  },
+  {
+    "code": "US",
+    "name": "United States",
+    "region_id": "usa"
+  },
+  {
+    "code": "KE",
+    "name": "Kenya",
+    "region_id": "africa"
+  },
+  {
+    "code": "NG",
+    "name": "Nigeria",
+    "region_id": "africa"
+  },
+  {
+    "code": "ZA",
+    "name": "South Africa",
+    "region_id": "africa"
+  },
+  {
+    "code": "GH",
+    "name": "Ghana",
+    "region_id": "africa"
+  },
+  {
+    "code": "CA",
+    "name": "Canada",
+    "region_id": "rest-of-world"
+  },
+  {
+    "code": "BR",
+    "name": "Brazil",
+    "region_id": "rest-of-world"
+  },
+  {
+    "code": "NZ",
+    "name": "New Zealand",
+    "region_id": "rest-of-world"
+  }
+]

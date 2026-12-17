@@ -1,0 +1,44 @@
+[
+  {
+    "id": "industrial",
+    "name": "Industrial, Logistics & Data Centres",
+    "short_name": "Industrial & Logistics",
+    "display_order": 1,
+    "description": "Warehouses, logistics parks, trade estates and data centres"
+  },
+  {
+    "id": "retail",
+    "name": "Retail",
+    "short_name": "Retail",
+    "display_order": 2,
+    "description": "Units, malls and retail parks"
+  },
+  {
+    "id": "offices",
+    "name": "Offices",
+    "short_name": "Offices",
+    "display_order": 3,
+    "description": "City centre and out-of-town office buildings"
+  },
+  {
+    "id": "hotels",
+    "name": "Hotels",
+    "short_name": "Hotels",
+    "display_order": 4,
+    "description": "Leased and vacant possession hotels, aparthotels and resorts"
+  },
+  {
+    "id": "mixed_use",
+    "name": "Mixed Use",
+    "short_name": "Mixed Use",
+    "display_order": 5,
+    "description": "Buildings combining two or more uses"
+  },
+  {
+    "id": "other",
+    "name": "Other / Miscellaneous",
+    "short_name": "Other",
+    "display_order": 6,
+    "description": "Including care homes, education, residential and specialist assets"
+  }
+]

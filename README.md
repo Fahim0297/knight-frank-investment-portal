@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Knight Frank Global Investment Portal (prototype)
 
-## Getting Started
+A working prototype of a private investment portal where Knight Frank clients can browse commercial real estate opportunities by region and asset class, search and filter them, and ask an AI assistant questions about them.
 
-First, run the development server:
+Built for the Knight Frank AI & Technology Developer Intern technical challenge.
+
+> **Prototype.** UK listings are transcribed from a Knight Frank Private Office brochure (October 2024). Listings in every other region are **fictional sample data**, clearly labelled as such in the portal and the database.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 4 |
+| Database | PostgreSQL (Neon in production) with Drizzle ORM |
+| Hosting | Vercel |
+
+## Getting started
+
+Requires Node 22+ and a Postgres database (a free [Neon](https://neon.tech) database works, or Postgres on your machine).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local     # then set DATABASE_URL
+npm run db:setup               # create tables and load the data
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Path | Contents |
+|---|---|
+| `data/source/uk-private-office-oct-2024.json` | 59 brochure listings transcribed page by page; 47 included in the portal |
+| `data/sample/illustrative-listings.json` | 55 fictional listings across the seven other regions |
+| `data/reference/` | Regions, countries, currencies and asset classes |
+| `data/images/properties/` | 48 photos taken from the brochure |
+| `docs/data-quality-report.md` | Every check, correction and exclusion |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run data:check` re-runs the arithmetic checks on the brochure data (price ÷ size against £ per sq ft, and income against the stated net initial yield) and rewrites the report.
 
-## Learn More
+See [docs/DATABASE.md](docs/DATABASE.md) for the schema.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the app locally |
+| `npm run test` | Run the tests |
+| `npm run data:check` | Check the brochure data and write the quality report |
+| `npm run db:setup` | Apply migrations and seed the database |
+| `npm run db:studio` | Browse the database |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project status
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [x] Step 0: project setup
+- [x] Step 1: data extraction, checks, database schema and seed
+- [ ] Step 2: brand and secure sign-in
+- [ ] Step 3: portal and region landing page
+- [ ] Step 4: listings, filters and map
+- [ ] Step 5: property detail page
+- [ ] Step 6: AI assistant
+- [ ] Step 7: shortlist, compare, recently viewed, recommendations, admin
+- [ ] Step 8: polish, tests and deployment

@@ -1,0 +1,112 @@
+# Database
+
+PostgreSQL, managed with [Drizzle ORM](https://orm.drizzle.team). The schema lives in `src/db/schema/`; migrations are plain SQL in `drizzle/`.
+
+## Design rules
+
+- **Readable names.** Tables and columns are written out in full, in snake_case. Units go in the column name where it matters: `size_sq_ft`, `net_initial_yield_pct`, `wault_years`.
+- **Store what the source says.** Figures are kept exactly as stated in the brochure. Every correction or assumption is recorded in `property_data_notes`, so any number can be traced back to its source page.
+- **Money in its own currency.** `asking_price` is held in the listing's `currency_code` and converted only for display, using one indicative rate per currency in `currencies`.
+- **The database checks itself.** Enum types limit status fields to known values, and check constraints reject impossible data: a negative price, a 45% yield, or a listing with no price that isn't marked "on application".
+- **Nothing is deleted.** Listings are archived (`archived_at`), never removed, so history and enquiries stay intact.
+- **Comments in the database.** Every table and the less obvious columns carry a `COMMENT`, so any database tool shows what they mean.
+
+## Tables
+
+```mermaid
+erDiagram
+    regions ||--o{ countries : contains
+    countries ||--o{ properties : "located in"
+    asset_classes ||--o{ properties : "classed as"
+    currencies ||--o{ properties : "priced in"
+    properties ||--o{ property_images : has
+    properties ||--o{ property_highlights : has
+    properties ||--o{ property_data_notes : "audited by"
+
+    regions { text id PK "middle-east" }
+    countries { char code PK "AE" text region_id FK }
+    currencies { char code PK "AED" numeric units_per_gbp }
+    asset_classes { text id PK "industrial" }
+    properties {
+        uuid id PK
+        text reference_code "KF-UK-014"
+        text slug
+        char country_code FK
+        text asset_class_id FK
+        char currency_code FK
+        numeric asking_price
+        numeric net_initial_yield_pct
+        numeric annual_income
+        integer size_sq_ft
+        enum tenure
+        enum data_source
+    }
+```
+
+| Table | What it holds |
+|---|---|
+| `regions` | The eight regions from the brief, in display order |
+| `countries` | ISO country codes, each linked to a region |
+| `currencies` | 16 currencies with an indicative rate against GBP (rates taken 17 Dec 2026; Gulf currencies derived from their US dollar pegs) |
+| `asset_classes` | The six asset classes from the brief |
+| `properties` | One row per opportunity: location, deal terms, income, building and source |
+| `property_images` | Photos in display order, served only to signed-in users |
+| `property_highlights` | Bullet-point selling points |
+| `property_data_notes` | Audit trail of every data correction and assumption |
+
+**View `property_listings`.** A readable summary that joins each listing to its country, region, asset class and currency, and adds `asking_price_gbp`, `asking_price_usd` and `size_sq_m`. It hides drafts and archived listings.
+
+## Enum values
+
+| Type | Values |
+|---|---|
+| `listing_status` | available, under_offer, sold, withdrawn |
+| `sale_method` | private_treaty, auction, share_sale |
+| `price_basis` | asking, guide, on_application |
+| `income_basis` | passing_rent, net_operating_income, estimated_rental_value |
+| `tenure` | freehold, long_leasehold, leasehold |
+| `occupancy` | vacant, single_let, multi_let, part_let, owner_operated, unknown |
+| `data_source` | knight_frank_brochure, illustrative_sample |
+
+## Example queries
+
+The brief's example questions, answered in SQL:
+
+```sql
+-- Logistics assets in Europe yielding above 6.5%
+select reference_code, name, city, net_initial_yield_pct
+from property_listings
+where region = 'Europe' and asset_class_id = 'industrial' and net_initial_yield_pct > 6.5;
+
+-- The three highest-yielding office assets in the UK
+select name, city, net_initial_yield_pct, asking_price, wault_years
+from property_listings
+where region = 'UK' and asset_class_id = 'offices' and net_initial_yield_pct is not null
+order by net_initial_yield_pct desc
+limit 3;
+
+-- Every correction made to a listing's data
+select p.name, n.field_name, n.issue, n.action_taken
+from property_data_notes n join properties p on p.id = n.property_id
+order by p.name;
+```
+
+## Planned tables (later steps)
+
+| Table | Purpose |
+|---|---|
+| `users`, `sessions`, `accounts`, `verifications` | Secure sign-in: hashed passwords, server-side sessions |
+| `investor_profiles` | Company, relationship manager, preferred regions, asset classes, lot size and target yield |
+| `saved_properties` | Shortlists |
+| `property_views` | Recently viewed, and activity for recommendations |
+| `enquiries`, `nda_requests`, `document_downloads` | Client activity Knight Frank can follow up |
+| `audit_log` | Sign-ins and admin changes |
+
+## Working with the database
+
+```bash
+npm run db:migrate   # apply migrations
+npm run db:seed      # load reference data and listings (safe to repeat)
+npm run db:studio    # browse the data in Drizzle Studio
+npm run db:generate  # create a migration after changing src/db/schema
+```

@@ -1,0 +1,130 @@
+[
+  {
+    "code": "GBP",
+    "name": "British pound",
+    "symbol": "£",
+    "units_per_gbp": 1.0,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Base currency"
+  },
+  {
+    "code": "USD",
+    "name": "US dollar",
+    "symbol": "$",
+    "units_per_gbp": 1.281572,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "EUR",
+    "name": "Euro",
+    "symbol": "€",
+    "units_per_gbp": 1.192988,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "AED",
+    "name": "UAE dirham",
+    "symbol": "AED",
+    "units_per_gbp": 4.706573,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Pegged at 3.6725 per USD × GBP/USD (Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC)"
+  },
+  {
+    "code": "SAR",
+    "name": "Saudi riyal",
+    "symbol": "SAR",
+    "units_per_gbp": 4.805895,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Pegged at 3.75 per USD × GBP/USD (Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC)"
+  },
+  {
+    "code": "QAR",
+    "name": "Qatari riyal",
+    "symbol": "QAR",
+    "units_per_gbp": 4.664922,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Pegged at 3.64 per USD × GBP/USD (Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC)"
+  },
+  {
+    "code": "BHD",
+    "name": "Bahraini dinar",
+    "symbol": "BHD",
+    "units_per_gbp": 0.481871,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Pegged at 0.376 per USD × GBP/USD (Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC)"
+  },
+  {
+    "code": "SGD",
+    "name": "Singapore dollar",
+    "symbol": "S$",
+    "units_per_gbp": 1.665129,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "JPY",
+    "name": "Japanese yen",
+    "symbol": "¥",
+    "units_per_gbp": 206.632567,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "HKD",
+    "name": "Hong Kong dollar",
+    "symbol": "HK$",
+    "units_per_gbp": 10.026969,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "INR",
+    "name": "Indian rupee",
+    "symbol": "₹",
+    "units_per_gbp": 118.096796,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "AUD",
+    "name": "Australian dollar",
+    "symbol": "A$",
+    "units_per_gbp": 1.983868,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "ZAR",
+    "name": "South African rand",
+    "symbol": "R",
+    "units_per_gbp": 22.590113,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "CAD",
+    "name": "Canadian dollar",
+    "symbol": "C$",
+    "units_per_gbp": 1.847396,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "BRL",
+    "name": "Brazilian real",
+    "symbol": "R$",
+    "units_per_gbp": 7.256613,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  },
+  {
+    "code": "NZD",
+    "name": "New Zealand dollar",
+    "symbol": "NZ$",
+    "units_per_gbp": 2.392398,
+    "rate_as_of": "2026-12-17T20:42:00Z",
+    "rate_source": "Alpha Vantage realtime rate, 17 Dec 2026 20:42 UTC"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "asia",
+    "name": "Asia",
+    "display_order": 1,
+    "summary": "Singapore, Tokyo, Hong Kong and India"
+  },
+  {
+    "id": "australia",
+    "name": "Australia",
+    "display_order": 2,
+    "summary": "Sydney, Melbourne, Brisbane and Perth"
+  },
+  {
+    "id": "europe",
+    "name": "Europe",
+    "display_order": 3,
+    "summary": "Core and growth markets across the eurozone and Ireland"
+  },
+  {
+    "id": "uk",
+    "name": "UK",
+    "display_order": 4,
+    "summary": "London, the regions and Scotland"
+  },
+  {
+    "id": "usa",
+    "name": "USA",
+    "display_order": 5,
+    "summary": "Gateway and Sun Belt markets"
+  },
+  {
+    "id": "africa",
+    "name": "Africa",
+    "display_order": 6,
+    "summary": "Kenya, Nigeria, Ghana and South Africa"
+  },
+  {
+    "id": "middle-east",
+    "name": "Middle East",
+    "display_order": 7,
+    "summary": "UAE, Saudi Arabia, Qatar, Bahrain and Egypt"
+  },
+  {
+    "id": "rest-of-world",
+    "name": "Rest of the World",
+    "display_order": 8,
+    "summary": "Canada, Brazil and New Zealand"
+  }
+]
