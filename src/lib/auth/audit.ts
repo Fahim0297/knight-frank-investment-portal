@@ -4,10 +4,7 @@ import type { RequestInfo } from "./request-info";
 
 type AuditEventType = (typeof auditEvents.$inferInsert)["eventType"];
 
-/**
- * Appends a security event. Failures here are logged but never block the
- * user's action, and passwords, tokens or other secrets are never recorded.
- */
+/** A failed write is logged but never blocks the user's action. Never pass secrets in details. */
 export async function recordAuditEvent(event: {
   eventType: AuditEventType;
   userId?: string | null;

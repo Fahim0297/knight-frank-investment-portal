@@ -1,10 +1,4 @@
-/**
- * Creates an account (there is no public sign-up).
- *
- *   npm run users:create -- person@example.com "Full Name" investor "Company Name"
- *
- * Role is "investor" or "admin". You are asked for the password; nothing you type is shown or saved.
- */
+// Creates an investor or admin account; the password is read from a hidden prompt.
 import { config } from "dotenv";
 config({ path: ".env.local", quiet: true });
 

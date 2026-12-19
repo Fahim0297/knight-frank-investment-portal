@@ -22,7 +22,8 @@ Requires Node 22+ and a Postgres database. A free [Neon](https://neon.tech) data
 
 ```bash
 npm install
-cp .env.example .env.local     # then fill in the values (see the comments in the file)
+cp .env.example .env.local     # then fill in the values
+echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> .env.local
 npm run db:setup               # create tables, load the data and create the demo accounts
 npm run dev                    # http://localhost:3000
 ```
@@ -49,7 +50,8 @@ See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](d
 | `npm run test` | Run the tests (database tests run only when `TEST_DATABASE_URL` points at a throwaway database) |
 | `npm run data:check` | Check the brochure data and write the quality report |
 | `npm run db:setup` | Apply migrations, seed the data and create the demo accounts |
-| `npm run users:seed-demo` | Create or refresh the demo investor and admin (passwords from `.env.local`) |
+| `npm run users:seed-demo` | Create the demo investor and admin if missing (passwords from `.env.local`) |
+| `npm run users:seed-demo -- --reset` | Reset the demo accounts' passwords to the values in `.env.local` |
 | `npm run users:create -- email "Name" investor "Company"` | Create an account; asks for the password |
 | `npm run users:reset-password -- email` | Admin password reset; signs the user out everywhere |
 | `npm run db:studio` | Browse the database |

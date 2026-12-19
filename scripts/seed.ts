@@ -1,14 +1,5 @@
-/**
- * Loads reference data and listings into the database. Safe to run again:
- * rows are matched on their natural keys (slug, code) and updated in place.
- *
- *   npm run db:seed
- *
- * Sources:
- *   data/reference/*.json                      regions, countries, currencies, asset classes
- *   data/source/uk-private-office-oct-2024.json listings transcribed from the Knight Frank brochure
- *   data/sample/illustrative-listings.json      fictional listings for regions the brochure does not cover
- */
+// Loads reference data, brochure listings and sample listings. Idempotent: rows are
+// upserted on their natural keys (code, slug).
 import { config } from "dotenv";
 config({ path: ".env.local", quiet: true });
 
@@ -20,7 +11,7 @@ import { z } from "zod";
 const root = path.resolve(__dirname, "..");
 const readJson = (file: string) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
 
-// ---------- Validation of the JSON files ----------
+// Schema for listings in the source JSON files
 
 const Note = z.object({ field: z.string(), issue: z.string(), action: z.string() });
 const Image = z.object({ file: z.string(), width: z.number().int(), height: z.number().int(), source: z.string().optional() });
@@ -74,8 +65,6 @@ const occupancyMap = {
   owner_operated: "owner_operated",
   unknown: "unknown",
 } as const;
-
-// ---------- Load files ----------
 
 const regionsJson = readJson("data/reference/regions.json");
 const countriesJson = readJson("data/reference/countries.json");
@@ -174,7 +163,7 @@ async function main() {
           .returning({ id: s.properties.id });
         seededSlugs.push(l.slug);
 
-        // Replace child rows so they always match the source file
+        // Child rows are replaced so they always match the source file
         await tx.delete(s.propertyImages).where(inArray(s.propertyImages.propertyId, [saved.id]));
         await tx.delete(s.propertyHighlights).where(inArray(s.propertyHighlights.propertyId, [saved.id]));
         await tx.delete(s.propertyDataNotes).where(inArray(s.propertyDataNotes.propertyId, [saved.id]));
@@ -202,7 +191,7 @@ async function main() {
       }
     }
 
-    // Remove seeded listings that are no longer in the source files
+    // Listings removed from the source files are removed here too
     await tx.delete(s.properties).where(notInArray(s.properties.slug, seededSlugs));
   });
 

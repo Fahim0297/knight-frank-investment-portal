@@ -1,9 +1,6 @@
 @import "tailwindcss";
 
-/*
- * Knight Frank brand tokens, sampled from knightfrank.ae.
- * Use these names (bg-kf-red, text-kf-charcoal, font-serif ...) rather than raw colours.
- */
+/* Brand tokens sampled from knightfrank.ae */
 @theme {
   --color-kf-red: #bf2d3f;
   --color-kf-red-dark: #a1253a;
@@ -22,10 +19,47 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  /* No elastic bounce, which drags the pinned top bar with the page on macOS */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
   body {
     @apply bg-white font-sans text-kf-charcoal;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-kf-charcoal;
+  }
+}
+
+@layer components {
+  .city-ribbon {
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+  .city-ribbon-track {
+    animation: city-ribbon 90s linear infinite;
+  }
+  .city-ribbon:hover .city-ribbon-track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .city-ribbon {
+      mask-image: none;
+    }
+    .city-ribbon-track {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+      row-gap: 0.5rem;
+    }
+    .city-ribbon-track > [aria-hidden="true"] {
+      display: none;
+    }
+  }
+}
+
+@keyframes city-ribbon {
+  to {
+    transform: translateX(-50%);
   }
 }

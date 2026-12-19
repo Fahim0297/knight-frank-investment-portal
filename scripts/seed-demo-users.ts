@@ -1,12 +1,5 @@
-/**
- * Creates (or refreshes) the two demo accounts used to review the prototype.
- * Passwords come from .env.local and are never stored in the code:
- *
- *   DEMO_INVESTOR_PASSWORD=...
- *   DEMO_ADMIN_PASSWORD=...
- *
- *   npm run users:seed-demo
- */
+// Creates the demo investor and admin. Existing accounts are left untouched
+// unless --reset is passed, which restores the passwords from .env.local.
 import { config } from "dotenv";
 config({ path: ".env.local", quiet: true });
 
@@ -18,14 +11,20 @@ const DEMO_USERS = [
 ];
 
 async function main() {
+  const reset = process.argv.includes("--reset");
   const m = await loadServerModules();
+
   for (const demo of DEMO_USERS) {
+    const existing = await findUserByEmail(m, demo.email);
+    if (existing && !reset) {
+      console.log(`${demo.email} already exists; password unchanged`);
+      continue;
+    }
     const password = process.env[demo.envVar];
     if (!password) throw new Error(`${demo.envVar} is not set in .env.local`);
-    const existing = await findUserByEmail(m, demo.email);
     if (existing) {
       await resetPassword(m, existing.id, demo.email, password);
-      console.log(`Updated password for ${demo.email} (${demo.role})`);
+      console.log(`${demo.email}: password reset to the value in .env.local`);
     } else {
       await createUser(m, { ...demo, password });
       console.log(`Created ${demo.email} (${demo.role})`);

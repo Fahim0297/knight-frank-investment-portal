@@ -48,7 +48,7 @@ export async function changePasswordAction(_previous: ChangePasswordState, formD
     return { status: "error", fieldErrors };
   }
 
-  // The current-password check counts towards the same lockout as sign-in.
+  // Wrong current passwords count towards the sign-in lockout
   if (await getActiveLock(user.email, request.ipAddress)) return { status: "error", message: SIGN_IN_MESSAGES.locked };
 
   try {
@@ -81,8 +81,7 @@ export async function revokeSessionAction(formData: FormData) {
   const sessionId = z.string().uuid().safeParse(formData.get("sessionId"));
   if (!sessionId.success || sessionId.data === current.id) return;
 
-  // Look the session up server-side, so tokens never reach the browser,
-  // and only ever within the signed-in user's own sessions.
+  // Token looked up server-side, scoped to this user's sessions; it never reaches the browser
   const [target] = await db
     .select({ token: sessions.token })
     .from(sessions)

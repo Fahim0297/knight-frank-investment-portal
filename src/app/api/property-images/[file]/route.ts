@@ -1,7 +1,4 @@
-/**
- * Serves property photos to signed-in users only. Photos are kept outside
- * /public so they cannot be downloaded without a valid session.
- */
+// Property photos live outside /public so they are only served with a valid session.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { auth } from "@/lib/auth/auth";
@@ -21,7 +18,7 @@ export async function GET(request: Request, { params }: RouteContext<"/api/prope
     return new Response(bytes, {
       headers: {
         "Content-Type": "image/jpeg",
-        // Browser may keep it for an hour; shared caches must not store it.
+        // private: no shared or CDN caching
         "Cache-Control": "private, max-age=3600",
         "X-Content-Type-Options": "nosniff",
       },

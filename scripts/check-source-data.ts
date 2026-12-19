@@ -1,18 +1,9 @@
-/**
- * Checks the transcribed brochure data and writes docs/data-quality-report.md.
- *
- * Two arithmetic checks catch transcription and typing errors in the source:
- *   1. Price per sq ft: asking price ÷ size should match the stated £ psf.
- *   2. Net initial yield: income ÷ (price × (1 + purchaser's costs)) should
- *      match the stated NIY. UK investment yields are quoted net of
- *      purchaser's costs, conventionally about 6.8%.
- *
- * Run with: npm run data:check
- */
+// Cross-checks the brochure figures and writes docs/data-quality-report.md:
+// price ÷ size against stated £ psf, and income against stated net initial yield.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const PURCHASER_COSTS = 0.068;
+const PURCHASER_COSTS = 0.068; // UK yields are quoted net of purchaser's costs
 const PSF_TOLERANCE = 0.03; // 3%
 const YIELD_TOLERANCE_PTS = 0.35; // percentage points
 
@@ -73,7 +64,7 @@ for (const l of source.listings.filter((l) => l.include)) {
 
   const incomeIsRent = l.income_basis === "passing_rent" || l.income_basis === "net_operating_income";
   if (l.asking_price && l.annual_income && incomeIsRent && l.stated_net_initial_yield_pct) {
-    // Long leaseholds with a geared ground rent: the stated yield is net of it.
+    // Stated yields on geared long leaseholds are net of the ground rent
     const groundRentShare = /10% of gross/i.test(l.tenure_note ?? "") ? 0.1 : 0;
     const netIncome = l.annual_income * (1 - groundRentShare);
     const calc = (netIncome / (l.asking_price * (1 + PURCHASER_COSTS))) * 100;

@@ -1,12 +1,5 @@
-/**
- * Runs before every page request:
- *  1. Sets a strict Content Security Policy with a fresh nonce, so the
- *     browser only runs scripts this app sent.
- *  2. Sends visitors without a session cookie to the sign-in page.
- *
- * Step 2 is only a fast first check. Every page, server action and route
- * also verifies the session against the database (src/lib/auth/session.ts).
- */
+// Sets a per-request CSP nonce and redirects visitors with no session cookie.
+// The cookie check is only a fast first pass; pages verify sessions in the database.
 import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -54,7 +47,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Everything except API routes, Next.js assets and public brand files.
+      // Skip API routes, Next.js assets and public brand files
       source: "/((?!api|_next/static|_next/image|favicon.ico|brand/).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },

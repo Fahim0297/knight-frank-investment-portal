@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { PasswordField } from "@/components/ui/password-field";
 import { TextField } from "@/components/ui/text-field";
 import { signInAction, type SignInState } from "../actions";
 
@@ -22,7 +23,7 @@ export function SignInForm({ next }: { next: string }) {
         defaultValue={state.email}
         autoFocus
       />
-      <TextField id="password" name="password" type="password" label="Password" autoComplete="current-password" required />
+      <PasswordField id="password" name="password" label="Password" autoComplete="current-password" required />
       <Button type="submit" disabled={pending} className="mt-1 w-full">
         {pending ? "Signing in…" : "Sign in"}
       </Button>

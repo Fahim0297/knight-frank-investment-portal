@@ -1,5 +1,6 @@
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { db } from "@/db";
 import { sessions } from "@/db/schema";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeS
 export default async function AccountPage() {
   const { user, session: current } = await requireUser();
 
-  // Only id, device and times are read: session tokens never leave the server.
+  // Tokens are never selected, so they cannot reach the browser
   const active = await db
     .select({ id: sessions.id, userAgent: sessions.userAgent, ipAddress: sessions.ipAddress, createdAt: sessions.createdAt, updatedAt: sessions.updatedAt })
     .from(sessions)
@@ -26,7 +27,18 @@ export default async function AccountPage() {
   return (
     <main className="flex-1 bg-kf-stone">
       <div className="mx-auto max-w-4xl px-6 py-14">
-        <Eyebrow className="text-kf-muted">Account</Eyebrow>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            aria-label="Back to the portal home"
+            className="-ml-2 flex h-8 w-8 items-center justify-center text-kf-muted transition-colors hover:bg-white hover:text-kf-charcoal"
+          >
+            <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M16 10H4M9 5l-5 5 5 5" />
+            </svg>
+          </Link>
+          <Eyebrow className="text-kf-muted">Account</Eyebrow>
+        </div>
         <h1 className="mt-3 font-serif text-4xl">Account and security</h1>
 
         <section className="mt-10 border border-kf-line bg-white p-8">

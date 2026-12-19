@@ -1,11 +1,5 @@
-/**
- * Better Auth configuration: who can sign in and how sessions work.
- *
- * Every auth action runs on the server through our own server actions
- * (src/app/(auth)/actions.ts and src/app/(portal)/account/actions.ts), which
- * add throttling and audit logging. There is deliberately no public
- * /api/auth endpoint, so nothing can bypass those checks.
- */
+// Better Auth configuration. No /api/auth route is mounted: every auth call goes
+// through our server actions, so throttling and audit logging cannot be bypassed.
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
@@ -25,7 +19,7 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: [env.BETTER_AUTH_URL],
-  telemetry: { enabled: false }, // send nothing about this app to third parties
+  telemetry: { enabled: false },
 
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -34,17 +28,16 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    disableSignUp: true, // invite only: accounts are created by an admin
+    disableSignUp: true, // invite only
     minPasswordLength: PASSWORD_MIN_LENGTH,
     maxPasswordLength: PASSWORD_MAX_LENGTH,
     revokeSessionsOnPasswordReset: true,
   },
 
   session: {
-    expiresIn: SEVEN_DAYS, // signed out after 7 days
-    updateAge: ONE_DAY, // expiry is extended at most once a day while in use
-    // No cookie cache: every request checks the database, so ending a
-    // session or suspending a user takes effect immediately.
+    expiresIn: SEVEN_DAYS,
+    updateAge: ONE_DAY, // extend expiry at most once a day
+    // Off so revoked sessions and suspended users are refused on the very next request.
     cookieCache: { enabled: false },
   },
 
@@ -63,13 +56,11 @@ export const auth = betterAuth({
   },
 
   plugins: [
-    // Two roles. Investors get Better Auth's basic user permissions (none over
-    // other accounts); admins can create users, reset passwords and suspend access.
+    // Investors get no permissions over other accounts.
     admin({ roles: { investor: userAc, admin: adminAc }, defaultRole: "investor", adminRoles: ["admin"] }),
-    // Rejects passwords found in known data breaches. Only the first five
-    // characters of the password's SHA-1 hash leave the server.
+    // k-anonymity lookup: only the first five characters of the SHA-1 hash are sent.
     haveIBeenPwned({ enabled: env.PASSWORD_BREACH_CHECK === "on" }),
-    nextCookies(), // must stay last: writes session cookies from server actions
+    nextCookies(), // must be last
   ],
 });
 

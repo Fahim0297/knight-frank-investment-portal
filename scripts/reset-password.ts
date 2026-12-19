@@ -1,11 +1,4 @@
-/**
- * Admin password reset, until email reset is added.
- * Sets a new password, signs the user out on every device and clears any lockout.
- *
- *   npm run users:reset-password -- person@example.com
- *
- * You are asked for the new password twice; nothing you type is shown or saved.
- */
+// Admin password reset: new password, all sessions ended, lockout cleared.
 import { config } from "dotenv";
 config({ path: ".env.local", quiet: true });
 

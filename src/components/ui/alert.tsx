@@ -1,4 +1,4 @@
-/** Inline message. Errors are announced to screen readers as soon as they appear. */
+/** Errors use role="alert" so screen readers announce them immediately. */
 export function Alert({ tone = "error", children }: { tone?: "error" | "success" | "info"; children: React.ReactNode }) {
   const styles = {
     error: "border-kf-red bg-kf-red/5 text-kf-red-dark",

@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from "react";
 
-/** Labelled input with an optional hint and error, linked for screen readers. */
+/** Hint and error are linked to the input with aria-describedby. */
 export function TextField({
   label,
   hint,

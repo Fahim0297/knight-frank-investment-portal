@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { CityRibbon } from "@/components/city-ribbon";
 import { Logo } from "@/components/logo";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { getSession, safeRedirectPath } from "@/lib/auth/session";
+import { getRibbonCities } from "@/lib/listing-cities";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -10,10 +12,11 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const next = safeRedirectPath((await searchParams).next);
   if (await getSession()) redirect(next);
+  const cities = await getRibbonCities();
 
   return (
     <main className="grid flex-1 lg:grid-cols-[1.1fr_1fr]">
-      {/* Brand panel. No property photos here: they are visible only after sign-in. */}
+      {/* No property photos here: they are only served after sign-in */}
       <section className="relative hidden flex-col justify-between overflow-hidden bg-kf-charcoal p-12 text-white lg:flex">
         <Logo tone="white" height={44} />
         <div className="relative z-10 max-w-lg">
@@ -24,19 +27,10 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
             English.
           </p>
         </div>
-        <dl className="relative z-10 grid grid-cols-3 gap-6 border-t border-white/15 pt-8">
-          {[
-            ["8", "Regions"],
-            ["6", "Asset classes"],
-            ["16", "Currencies"],
-          ].map(([value, label]) => (
-            <div key={label}>
-              <dt className="sr-only">{label}</dt>
-              <dd className="font-serif text-4xl">{value}</dd>
-              <dd className="mt-1 text-sm text-white/60">{label}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="relative z-10 border-t border-white/15 pt-8">
+          <Eyebrow className="mb-5 text-white/60">Opportunities in</Eyebrow>
+          <CityRibbon cities={cities} />
+        </div>
         <BrandPattern />
       </section>
 
@@ -61,7 +55,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   );
 }
 
-/** Large, faint version of the Knight Frank mark's geometry, drawn in the corner. */
+/** Faint outline of the Knight Frank mark. */
 function BrandPattern() {
   return (
     <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -right-24 -bottom-24 h-[28rem] w-[28rem] opacity-[0.07]">

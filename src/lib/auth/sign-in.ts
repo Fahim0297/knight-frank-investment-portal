@@ -1,7 +1,4 @@
-/**
- * Email and password sign-in with throttling and audit logging.
- * Kept separate from the server action so it can be tested on its own.
- */
+// Sign-in with throttling and audit logging, kept outside the server action so it can be tested.
 import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
 import { z } from "zod";

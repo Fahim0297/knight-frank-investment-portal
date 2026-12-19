@@ -1,7 +1,7 @@
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireUser } from "@/lib/auth/session";
 
-/** Placeholder home page. Step 3 replaces this with the region landing page. */
+// Placeholder until the region landing page is built
 export default async function HomePage() {
   const { user } = await requireUser();
   const firstName = user.name.split(" ")[0];

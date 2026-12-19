@@ -1,9 +1,5 @@
-/**
- * property_listings: a read-only view that joins a listing to its country,
- * region, asset class and currency, and adds GBP and USD conversions.
- * Anyone can run `select * from property_listings` and read the result
- * without knowing the table structure. Defined in drizzle/0001_listings_view_and_comments.sql.
- */
+// Read-only view: listings joined to country, region, asset class and currency, with GBP
+// and USD prices. Defined in drizzle/0001_listings_view_and_comments.sql.
 import { boolean, char, integer, numeric, pgView, text } from "drizzle-orm/pg-core";
 
 const num = (name: string) => numeric(name, { mode: "number" });

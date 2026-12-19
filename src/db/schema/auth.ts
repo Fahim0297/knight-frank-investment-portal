@@ -1,12 +1,5 @@
-/**
- * Accounts, sign-in and security records.
- *
- * users, sessions, accounts and verifications are the tables Better Auth
- * expects (field names in TypeScript must match Better Auth's; the database
- * columns are snake_case). login_throttle and audit_events are our own.
- *
- * Passwords are never stored: accounts.password holds a salted scrypt hash.
- */
+// Accounts, sessions and security records. users, sessions, accounts and verifications
+// follow Better Auth's model, so their TypeScript field names must match it.
 import {
   boolean,
   index,
@@ -25,7 +18,7 @@ const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull(
 
 export const userRole = pgEnum("user_role", ["investor", "admin"]);
 
-/** People who can sign in. Accounts are created by an admin; there is no public sign-up. */
+// No public sign-up: accounts are created by an admin.
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
@@ -41,7 +34,7 @@ export const users = pgTable("users", {
   updatedAt: updatedAt(),
 });
 
-/** One row per signed-in device. Deleting a row signs that device out. */
+// One row per signed-in device; deleting a row signs that device out.
 export const sessions = pgTable(
   "sessions",
   {
@@ -60,7 +53,7 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
-/** How a user signs in. For email and password, `password` is the scrypt hash. */
+// Sign-in methods; provider "credential" holds the password hash.
 export const accounts = pgTable(
   "accounts",
   {
@@ -83,7 +76,7 @@ export const accounts = pgTable(
   (t) => [index("accounts_user_idx").on(t.userId)],
 );
 
-/** Short-lived one-time values used by Better Auth. */
+// Short-lived one-time values used by Better Auth.
 export const verifications = pgTable("verifications", {
   id: uuid("id").primaryKey().defaultRandom(),
   identifier: text("identifier").notNull(),
@@ -93,12 +86,8 @@ export const verifications = pgTable("verifications", {
   updatedAt: updatedAt(),
 });
 
-/**
- * Failed sign-in counters, one row per email address and per IP address.
- * Keys are SHA-256 hashes, so typed emails and IPs are not stored here in
- * plain text. Applies equally to unknown emails, which stops anyone using
- * lockouts to discover which emails have accounts.
- */
+// Failed sign-in counters per email and per IP, keyed by SHA-256 hash. Unknown emails
+// are counted too, so a lockout never reveals whether an account exists.
 export const loginThrottle = pgTable("login_throttle", {
   keyHash: text("key_hash").primaryKey(), // sha256('email:' + email) or sha256('ip:' + ip)
   failedAttempts: integer("failed_attempts").notNull().default(0),
@@ -118,7 +107,7 @@ export const auditEventType = pgEnum("audit_event_type", [
   "user_created",
 ]);
 
-/** Append-only record of security events. Never updated or deleted by the app. */
+// Append-only security log; a trigger (migration 0003) blocks edits and deletes.
 export const auditEvents = pgTable(
   "audit_events",
   {

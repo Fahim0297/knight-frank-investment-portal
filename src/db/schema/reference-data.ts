@@ -1,10 +1,7 @@
-/**
- * Reference data: the lists that listings point to.
- * These change rarely and are seeded from data/reference/*.json.
- */
+// Lookup tables that listings reference, seeded from data/reference/.
 import { char, numeric, pgTable, smallint, text, timestamp } from "drizzle-orm/pg-core";
 
-/** The eight regions an investor can browse, in the order the brief lists them. */
+// Display order follows the brief.
 export const regions = pgTable("regions", {
   id: text("id").primaryKey(), // readable slug, e.g. 'middle-east'
   name: text("name").notNull().unique(),
@@ -12,20 +9,15 @@ export const regions = pgTable("regions", {
   summary: text("summary"),
 });
 
-/** Countries, each belonging to one region. Code is ISO 3166-1 alpha-2. */
 export const countries = pgTable("countries", {
-  code: char("code", { length: 2 }).primaryKey(),
+  code: char("code", { length: 2 }).primaryKey(), // ISO 3166-1 alpha-2
   name: text("name").notNull().unique(),
   regionId: text("region_id")
     .notNull()
     .references(() => regions.id),
 });
 
-/**
- * Currencies a listing can be priced in, with one indicative rate each.
- * Prices are stored in the listing's own currency and converted for display
- * as amount ÷ units_per_gbp (to GBP), then × the target's units_per_gbp.
- */
+// One indicative rate per currency. Convert via GBP: amount ÷ units_per_gbp × target.units_per_gbp.
 export const currencies = pgTable("currencies", {
   code: char("code", { length: 3 }).primaryKey(), // ISO 4217
   name: text("name").notNull(),
@@ -35,7 +27,7 @@ export const currencies = pgTable("currencies", {
   rateSource: text("rate_source").notNull(),
 });
 
-/** The six asset classes from the brief. 'All assets' is a filter, not a row. */
+// "All assets" is a filter in the UI, not a row.
 export const assetClasses = pgTable("asset_classes", {
   id: text("id").primaryKey(), // e.g. 'industrial'
   name: text("name").notNull().unique(), // full label, e.g. 'Industrial, Logistics & Data Centres'

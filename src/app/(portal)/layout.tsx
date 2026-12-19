@@ -1,7 +1,7 @@
 import { TopBar } from "@/components/portal/top-bar";
 import { requireUser } from "@/lib/auth/session";
 
-/** Every page in this group requires a valid, database-checked session. */
+// Every page in this group requires a database-checked session
 export default async function PortalLayout({ children }: LayoutProps<"/">) {
   const { user } = await requireUser();
   return (

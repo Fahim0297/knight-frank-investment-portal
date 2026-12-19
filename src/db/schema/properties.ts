@@ -1,12 +1,5 @@
-/**
- * Investment opportunities and everything attached to them.
- *
- * Naming rules used throughout:
- *  - snake_case columns written out in full words
- *  - units in the column name where it matters (size_sq_ft, net_initial_yield_pct)
- *  - money stored in the listing's own currency (currency_code), never pre-converted
- *  - figures stored as stated in the source; corrections are recorded in property_data_notes
- */
+// Investment opportunities with their photos, highlights and data-cleaning notes.
+// Money is held in the listing's own currency; figures are stored as stated in the source.
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -116,7 +109,7 @@ export const properties = pgTable(
   ],
 );
 
-/** Photos for a listing, in display order. Files are served only to signed-in users. */
+// Photos in display order; served only to signed-in users.
 export const propertyImages = pgTable(
   "property_images",
   {
@@ -134,7 +127,7 @@ export const propertyImages = pgTable(
   (t) => [uniqueIndex("property_images_order_idx").on(t.propertyId, t.displayOrder)],
 );
 
-/** Short selling points shown as bullet points on the listing. */
+// Bullet-point selling points.
 export const propertyHighlights = pgTable(
   "property_highlights",
   {
@@ -148,10 +141,7 @@ export const propertyHighlights = pgTable(
   (t) => [uniqueIndex("property_highlights_order_idx").on(t.propertyId, t.displayOrder)],
 );
 
-/**
- * Audit trail of data cleaning: every correction or assumption made while
- * turning the source brochure into records, so a figure can be traced back.
- */
+// Every correction or assumption made while cleaning the source data.
 export const propertyDataNotes = pgTable("property_data_notes", {
   id: uuid("id").primaryKey().defaultRandom(),
   propertyId: uuid("property_id")

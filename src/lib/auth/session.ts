@@ -4,22 +4,15 @@ import { forbidden, redirect } from "next/navigation";
 import { cache } from "react";
 import { auth } from "./auth";
 
-/**
- * The signed-in session for this request, checked against the database.
- * Cached per request, so calling it in several places costs one lookup.
- *
- * The cookie header is rebuilt from the live cookie store: when a server
- * action replaces the session (for example after a password change), Next.js
- * re-renders the page in the same request, and only the cookie store already
- * holds the new session cookie.
- */
+// Cached per request. Cookies are read from the live store, not the request headers:
+// after an action replaces the session (e.g. password change), Next re-renders in the
+// same request and only the store holds the new cookie.
 export const getSession = cache(async () => {
   const requestHeaders = new Headers(await headers());
   requestHeaders.set("cookie", (await cookies()).toString());
   return auth.api.getSession({ headers: requestHeaders });
 });
 
-/** Use at the top of every protected page, action and route. */
 export async function requireUser() {
   const session = await getSession();
   if (!session || session.user.banned) redirect("/sign-in");

@@ -1,13 +1,4 @@
-/**
- * Slows down password guessing.
- *
- *  - Per email: 5 failed attempts within 15 minutes locks that email for 15 minutes.
- *  - Per IP address: 20 failed attempts within 15 minutes blocks that IP for 15 minutes
- *    (higher, because an office can share one IP).
- *
- * Unknown emails are counted exactly like real ones, so a lockout message
- * never reveals whether an account exists. Keys are stored as SHA-256 hashes.
- */
+// Database side of sign-in throttling. Limits and rules are in login-throttle-rules.ts.
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { loginThrottle } from "@/db/schema";
@@ -28,7 +19,7 @@ function keysFor(email: string, ipAddress: string | null) {
   return keys;
 }
 
-/** Returns the time the lock ends, or null if sign-in may proceed. */
+/** When the current lock ends, or null if not locked. */
 export async function getActiveLock(email: string, ipAddress: string | null, now = new Date()): Promise<Date | null> {
   const keys = keysFor(email, ipAddress).map((k) => k.key);
   const rows = await db.select().from(loginThrottle).where(inArray(loginThrottle.keyHash, keys));
@@ -36,7 +27,7 @@ export async function getActiveLock(email: string, ipAddress: string | null, now
   return locks.length ? new Date(Math.max(...locks)) : null;
 }
 
-/** Counts a failed attempt. Returns true if this failure triggered a lock. */
+/** Returns true if this failure started a lock. */
 export async function recordFailedSignIn(email: string, ipAddress: string | null, now = new Date()): Promise<boolean> {
   let lockedNow = false;
   await db.transaction(async (tx) => {
@@ -53,7 +44,6 @@ export async function recordFailedSignIn(email: string, ipAddress: string | null
   return lockedNow;
 }
 
-/** A successful sign-in clears the email's counter. */
 export async function clearFailedSignIns(email: string) {
   await db.delete(loginThrottle).where(eq(loginThrottle.keyHash, throttleKey("email", email)));
 }

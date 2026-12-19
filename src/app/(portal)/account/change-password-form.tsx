@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { PasswordField } from "@/components/ui/password-field";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password-policy";
 import { changePasswordAction, type ChangePasswordState } from "./actions";
 
@@ -15,29 +15,26 @@ export function ChangePasswordForm({ email }: { email: string }) {
       {state.message && <Alert tone={state.status === "success" ? "success" : "error"}>{state.message}</Alert>}
       {/* Lets password managers save the new password against the right account */}
       <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
-      <TextField
+      <PasswordField
         id="currentPassword"
         name="currentPassword"
-        type="password"
         label="Current password"
         autoComplete="current-password"
         error={state.fieldErrors?.currentPassword}
         required
       />
-      <TextField
+      <PasswordField
         id="newPassword"
         name="newPassword"
-        type="password"
         label="New password"
         autoComplete="new-password"
         hint={`At least ${PASSWORD_MIN_LENGTH} characters. A short phrase of unrelated words works well. Passwords found in known data breaches are rejected.`}
         error={state.fieldErrors?.newPassword}
         required
       />
-      <TextField
+      <PasswordField
         id="confirmPassword"
         name="confirmPassword"
-        type="password"
         label="Confirm new password"
         autoComplete="new-password"
         error={state.fieldErrors?.confirmPassword}

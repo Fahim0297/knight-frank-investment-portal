@@ -1,4 +1,4 @@
-/** Turns a browser's user-agent string into something readable, e.g. "Chrome on macOS". */
+/** e.g. "Chrome on macOS" */
 export function describeDevice(userAgent: string | null): string {
   if (!userAgent) return "Unknown device";
   const browser = /Edg\//.test(userAgent)

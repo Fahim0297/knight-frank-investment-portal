@@ -1,8 +1,5 @@
-/**
- * End-to-end checks of sign-in security against a real Postgres database.
- * Runs only when TEST_DATABASE_URL points at a disposable test database;
- * it is skipped otherwise, so it can never touch the real data.
- */
+// Sign-in security against a real Postgres database. Skipped unless TEST_DATABASE_URL
+// points at a disposable database, so it never touches real data.
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -15,7 +12,7 @@ describe.skipIf(!TEST_DB)("sign-in security (database)", () => {
   const ip = "203.0.113.10";
   const headersFrom = (ipAddress = ip) => new Headers({ "x-forwarded-for": ipAddress, "user-agent": "vitest" });
 
-  // Loaded after the environment is pointed at the test database
+  // Imported after the environment points at the test database
   let m: {
     signIn: typeof import("@/lib/auth/sign-in");
     auth: typeof import("@/lib/auth/auth")["auth"];
@@ -85,7 +82,7 @@ describe.skipIf(!TEST_DB)("sign-in security (database)", () => {
   });
 
   it("locks the account after five failures, even for the right password", async () => {
-    // One failure already recorded above; four more reach the limit of five.
+    // One failure is already recorded above; four more reach the limit
     const results = [];
     for (let i = 0; i < 4; i++)
       results.push(await m.signIn.signInWithPassword({ email, password: `wrong guess number ${i}` }, headersFrom("203.0.113.13")));

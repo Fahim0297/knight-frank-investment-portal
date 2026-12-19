@@ -1,7 +1,4 @@
-/**
- * Shared helpers for the user scripts. These run on an administrator's
- * machine against the database in .env.local; they are not part of the website.
- */
+// Helpers for the command-line user scripts (not used by the website).
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { eq } from "drizzle-orm";
@@ -19,7 +16,7 @@ export async function loadServerModules() {
 }
 type Modules = Awaited<ReturnType<typeof loadServerModules>>;
 
-/** Applies the same rules as the website: length, then the leaked-password check. */
+/** Same rules as the website: length, then the leaked-password check. */
 export async function assertAcceptablePassword(m: Modules, password: string) {
   const parsed = m.passwordSchema.safeParse(password);
   if (!parsed.success) throw new Error(parsed.error.issues[0].message);
@@ -50,7 +47,7 @@ export async function createUser(
   return user;
 }
 
-/** Sets a new password, signs the user out everywhere and clears any lockout. */
+/** Also ends all of the user's sessions and clears any lockout. */
 export async function resetPassword(m: Modules, userId: string, email: string, password: string) {
   await assertAcceptablePassword(m, password);
   const ctx = await m.auth.$context;
@@ -63,10 +60,7 @@ export async function resetPassword(m: Modules, userId: string, email: string, p
   await m.recordAuditEvent({ eventType: "password_reset_by_admin", userId, details: { via: "script" } });
 }
 
-/**
- * Asks one or more questions without showing what is typed, using a single
- * input reader so it works in a terminal and with piped input.
- */
+/** Reads answers without echoing them. One reader for all questions, so piped input works. */
 export function promptHidden(questions: string[]): Promise<string[]> {
   let muted = false;
   const output = new Writable({

@@ -3,8 +3,7 @@ import { defineConfig } from "drizzle-kit";
 
 config({ path: ".env.local", quiet: true });
 
-// Migrations use the direct (unpooled) connection when available, as Neon
-// recommends for schema changes. The app itself uses the pooled DATABASE_URL.
+// Schema changes use the direct connection; the app uses the pooled one.
 const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!url) throw new Error("Set DATABASE_URL (and ideally DATABASE_URL_UNPOOLED) in .env.local");
 

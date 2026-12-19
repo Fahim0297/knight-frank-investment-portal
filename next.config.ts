@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-/** Security headers sent with every response. The CSP is set per request in src/proxy.ts. */
+// The CSP is set per request in src/proxy.ts.
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -11,18 +11,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Cache Components is left off on purpose: its pre-built page shells cannot
-  // carry the per-request CSP nonce, and every page here is personal to the
-  // signed-in user anyway, so pages are rendered on each request.
+  // Cache Components stays off: prerendered shells can't carry the per-request CSP nonce,
+  // and every page is personal to the signed-in user anyway.
   poweredByHeader: false,
-  experimental: { authInterrupts: true }, // enables forbidden() for admin-only pages
-  // Property photos are served by a protected route, not from /public.
+  experimental: { authInterrupts: true }, // enables forbidden()
+  // Bundle the photos with the protected image route
   outputFileTracingIncludes: { "/api/property-images/[file]": ["./data/images/properties/**"] },
-  turbopack: {
-    rules: {
-      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
-    },
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
-    // Database tests run one file at a time against TEST_DATABASE_URL only.
+    // Database tests share one database
     fileParallelism: false,
   },
 });

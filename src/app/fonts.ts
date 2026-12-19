@@ -1,10 +1,6 @@
 import localFont from "next/font/local";
 
-/**
- * Free, self-hosted stand-ins for Knight Frank's licensed typefaces:
- * a serif for headlines and a clean sans-serif for everything else.
- * Served from this site, so no request goes to Google or any other host.
- */
+// Self-hosted stand-ins for Knight Frank's licensed typefaces; no third-party font requests.
 export const sans = localFont({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--font-inter",
