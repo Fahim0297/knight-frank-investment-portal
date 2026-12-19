@@ -1,13 +1,31 @@
 @import "tailwindcss";
 
-/* Knight Frank colours, sampled from knightfrank.ae. Typography is set in Step 2. */
+/*
+ * Knight Frank brand tokens, sampled from knightfrank.ae.
+ * Use these names (bg-kf-red, text-kf-charcoal, font-serif ...) rather than raw colours.
+ */
 @theme {
   --color-kf-red: #bf2d3f;
+  --color-kf-red-dark: #a1253a;
   --color-kf-charcoal: #212320;
+  --color-kf-charcoal-soft: #3a3d38;
   --color-kf-stone: #efefeb;
+  --color-kf-line: #d9d9d3;
+  --color-kf-muted: #5c5f5a;
+  --color-kf-success: #2f6b4f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
 }
 
-body {
-  background: #ffffff;
-  color: var(--color-kf-charcoal);
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-kf-charcoal;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-kf-charcoal;
+  }
 }

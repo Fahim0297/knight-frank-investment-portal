@@ -15,6 +15,20 @@
       "when": 1797540260776,
       "tag": "0001_listings_view_and_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797549448811,
+      "tag": "0002_auth_and_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797549466896,
+      "tag": "0003_auth_comments_and_audit_guard",
+      "breakpoints": true
     }
   ]
 }

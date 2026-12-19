@@ -13,6 +13,7 @@ Built for the Knight Frank AI & Technology Developer Intern technical challenge.
 | App | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS 4 |
 | Database | PostgreSQL (Neon in production) with Drizzle ORM |
+| Sign-in | Better Auth (email and password, database sessions, admin roles) |
 | Hosting | Vercel |
 
 ## Getting started
@@ -21,8 +22,8 @@ Requires Node 22+ and a Postgres database. A free [Neon](https://neon.tech) data
 
 ```bash
 npm install
-cp .env.example .env.local     # then paste in the two Neon connection strings
-npm run db:setup               # create tables and load the data
+cp .env.example .env.local     # then fill in the values (see the comments in the file)
+npm run db:setup               # create tables, load the data and create the demo accounts
 npm run dev                    # http://localhost:3000
 ```
 
@@ -38,23 +39,26 @@ npm run dev                    # http://localhost:3000
 
 `npm run data:check` re-runs the arithmetic checks on the brochure data (price ÷ size against £ per sq ft, and income against the stated net initial yield) and rewrites the report.
 
-See [docs/DATABASE.md](docs/DATABASE.md) for the schema.
+See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](docs/SECURITY.md) for how accounts and data are protected.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the app locally |
-| `npm run test` | Run the tests |
+| `npm run test` | Run the tests (database tests run only when `TEST_DATABASE_URL` points at a throwaway database) |
 | `npm run data:check` | Check the brochure data and write the quality report |
-| `npm run db:setup` | Apply migrations and seed the database |
+| `npm run db:setup` | Apply migrations, seed the data and create the demo accounts |
+| `npm run users:seed-demo` | Create or refresh the demo investor and admin (passwords from `.env.local`) |
+| `npm run users:create -- email "Name" investor "Company"` | Create an account; asks for the password |
+| `npm run users:reset-password -- email` | Admin password reset; signs the user out everywhere |
 | `npm run db:studio` | Browse the database |
 
 ## Project status
 
 - [x] Step 0: project setup
 - [x] Step 1: data extraction, checks, database schema and seed
-- [ ] Step 2: brand and secure sign-in
+- [x] Step 2: brand and secure sign-in
 - [ ] Step 3: portal and region landing page
 - [ ] Step 4: listings, filters and map
 - [ ] Step 5: property detail page

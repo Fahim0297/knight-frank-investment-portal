@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const read = (f: string) => JSON.parse(readFileSync(path.join(__dirname, "..", f), "utf8"));
+const read = (f: string) => JSON.parse(readFileSync(path.join(__dirname, "..", "..", f), "utf8"));
 const brochure = read("data/source/uk-private-office-oct-2024.json");
 const sample = read("data/sample/illustrative-listings.json");
 const countries: { code: string }[] = read("data/reference/countries.json");

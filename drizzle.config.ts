@@ -1,7 +1,7 @@
 import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
 
-config({ path: ".env.local" });
+config({ path: ".env.local", quiet: true });
 
 // Migrations use the direct (unpooled) connection when available, as Neon
 // recommends for schema changes. The app itself uses the pooled DATABASE_URL.

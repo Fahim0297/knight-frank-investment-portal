@@ -53,6 +53,12 @@ erDiagram
 | `property_images` | Photos in display order, served only to signed-in users |
 | `property_highlights` | Bullet-point selling points |
 | `property_data_notes` | Audit trail of every data correction and assumption |
+| `users` | People who can sign in: name, email, company, role (investor or admin), suspended flag |
+| `sessions` | One row per signed-in device; deleting a row signs that device out |
+| `accounts` | Sign-in methods; for email and password, a salted scrypt hash (never the password) |
+| `verifications` | Short-lived one-time values used by Better Auth |
+| `login_throttle` | Failed sign-in counters per email and IP, keyed by SHA-256 hash |
+| `audit_events` | Append-only security log (a trigger blocks edits and deletes) |
 
 **View `property_listings`.** A readable summary that joins each listing to its country, region, asset class and currency, and adds `asking_price_gbp`, `asking_price_usd` and `size_sq_m`. It hides drafts and archived listings.
 
@@ -67,6 +73,8 @@ erDiagram
 | `tenure` | freehold, long_leasehold, leasehold |
 | `occupancy` | vacant, single_let, multi_let, part_let, owner_operated, unknown |
 | `data_source` | knight_frank_brochure, illustrative_sample |
+| `user_role` | investor, admin |
+| `audit_event_type` | sign_in_succeeded, sign_in_failed, sign_in_blocked, signed_out, password_changed, password_reset_by_admin, sessions_revoked, user_created |
 
 ## Example queries
 
@@ -85,6 +93,12 @@ where region = 'UK' and asset_class_id = 'offices' and net_initial_yield_pct is 
 order by net_initial_yield_pct desc
 limit 3;
 
+-- Recent security events
+select occurred_at, event_type, u.email, ip_address
+from audit_events e left join users u on u.id = e.user_id
+order by occurred_at desc
+limit 20;
+
 -- Every correction made to a listing's data
 select p.name, n.field_name, n.issue, n.action_taken
 from property_data_notes n join properties p on p.id = n.property_id
@@ -95,12 +109,10 @@ order by p.name;
 
 | Table | Purpose |
 |---|---|
-| `users`, `sessions`, `accounts`, `verifications` | Secure sign-in: hashed passwords, server-side sessions |
 | `investor_profiles` | Company, relationship manager, preferred regions, asset classes, lot size and target yield |
 | `saved_properties` | Shortlists |
 | `property_views` | Recently viewed, and activity for recommendations |
 | `enquiries`, `nda_requests`, `document_downloads` | Client activity Knight Frank can follow up |
-| `audit_log` | Sign-ins and admin changes |
 
 ## Working with the database
 

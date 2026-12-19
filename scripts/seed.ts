@@ -10,7 +10,7 @@
  *   data/sample/illustrative-listings.json      fictional listings for regions the brochure does not cover
  */
 import { config } from "dotenv";
-config({ path: ".env.local" });
+config({ path: ".env.local", quiet: true });
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
