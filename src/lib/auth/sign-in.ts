@@ -17,6 +17,12 @@ export const SIGN_IN_MESSAGES = {
   unavailable: "Sign-in is temporarily unavailable. Please try again shortly.",
 } as const;
 
+/** Same wording whether or not the email exists, so it reveals nothing about accounts. */
+export function invalidWithAttemptsLeft(attemptsLeft: number) {
+  const attempts = attemptsLeft === 1 ? "1 attempt" : `${attemptsLeft} attempts`;
+  return `${SIGN_IN_MESSAGES.invalid} ${attempts} left before sign-in is paused for 15 minutes.`;
+}
+
 export type SignInResult =
   | { ok: true; userId: string }
   | { ok: false; reason: keyof typeof SIGN_IN_MESSAGES | "validation"; message: string };
@@ -60,7 +66,7 @@ export async function signInWithPassword(raw: { email: unknown; password: unknow
       return { ok: false, reason: "suspended", message: SIGN_IN_MESSAGES.suspended };
     }
 
-    const lockedNow = await recordFailedSignIn(email, request.ipAddress);
+    const { lockedNow, attemptsLeft } = await recordFailedSignIn(email, request.ipAddress);
     await recordAuditEvent({
       eventType: lockedNow ? "sign_in_blocked" : "sign_in_failed",
       userId,
@@ -69,6 +75,6 @@ export async function signInWithPassword(raw: { email: unknown; password: unknow
     });
     return lockedNow
       ? { ok: false, reason: "locked", message: SIGN_IN_MESSAGES.locked }
-      : { ok: false, reason: "invalid", message: SIGN_IN_MESSAGES.invalid };
+      : { ok: false, reason: "invalid", message: invalidWithAttemptsLeft(attemptsLeft) };
   }
 }

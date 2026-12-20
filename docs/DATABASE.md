@@ -24,7 +24,7 @@ erDiagram
     properties ||--o{ property_data_notes : "audited by"
 
     regions { text id PK "middle-east" }
-    countries { char code PK "AE" text region_id FK }
+    countries { char code PK "AE" char numeric_code "784" text region_id FK }
     currencies { char code PK "AED" numeric units_per_gbp }
     asset_classes { text id PK "industrial" }
     properties {
@@ -46,14 +46,14 @@ erDiagram
 | Table | What it holds |
 |---|---|
 | `regions` | The eight regions from the brief, in display order |
-| `countries` | ISO country codes, each linked to a region |
+| `countries` | ISO country codes (letters, and the numeric code that matches the world map), each linked to a region |
 | `currencies` | 16 currencies with an indicative rate against GBP (rates taken 17 Dec 2026; Gulf currencies derived from their US dollar pegs) |
 | `asset_classes` | The six asset classes from the brief |
 | `properties` | One row per opportunity: location, deal terms, income, building and source |
 | `property_images` | Photos in display order, served only to signed-in users |
 | `property_highlights` | Bullet-point selling points |
 | `property_data_notes` | Audit trail of every data correction and assumption |
-| `users` | People who can sign in: name, email, company, role (investor or admin), suspended flag |
+| `users` | People who can sign in: name, email, company, role (investor or admin), display currency (`preferred_currency`; empty means each listing's own currency), suspended flag |
 | `sessions` | One row per signed-in device; deleting a row signs that device out |
 | `accounts` | Sign-in methods; for email and password, a salted scrypt hash (never the password) |
 | `verifications` | Short-lived one-time values used by Better Auth |

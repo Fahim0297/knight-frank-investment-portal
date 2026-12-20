@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Header link that marks itself as the current page. */
-export function NavLink({ href, label }: { href: string; label: string }) {
+export function NavLink({ href, label, alsoActiveOn = [] }: { href: string; label: string; alsoActiveOn?: string[] }) {
   const pathname = usePathname();
-  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const matches = (prefix: string) => (prefix === "/" ? pathname === "/" : pathname.startsWith(prefix));
+  const active = [href, ...alsoActiveOn].some(matches);
   return (
     <Link
       href={href}

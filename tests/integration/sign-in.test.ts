@@ -2,8 +2,7 @@
 // points at a disposable database, so it never touches real data.
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-
-const TEST_DB = process.env.TEST_DATABASE_URL;
+import { prepareTestDatabase, TEST_DB } from "../support/test-database";
 
 describe.skipIf(!TEST_DB)("sign-in security (database)", () => {
   const password = "quiet harbour lantern 42";
@@ -24,15 +23,7 @@ describe.skipIf(!TEST_DB)("sign-in security (database)", () => {
   let userId: string;
 
   beforeAll(async () => {
-    Object.assign(process.env, {
-      DATABASE_URL: TEST_DB,
-      BETTER_AUTH_SECRET: "test-secret-for-automated-tests-only-0123456789",
-      BETTER_AUTH_URL: "http://localhost:3000",
-      PASSWORD_BREACH_CHECK: "off",
-    });
-    const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-    const { db } = await import("@/db");
-    await migrate(db, { migrationsFolder: "drizzle" });
+    const db = await prepareTestDatabase();
     const { sql, eq } = await import("drizzle-orm");
     m = {
       signIn: await import("@/lib/auth/sign-in"),
@@ -44,7 +35,7 @@ describe.skipIf(!TEST_DB)("sign-in security (database)", () => {
     };
     const created = await m.auth.api.createUser({ body: { email, name: "Test Investor", password, role: "investor" } });
     userId = created.user.id;
-  });
+  }, 120_000);
 
   afterAll(async () => {
     if (!m) return;
@@ -77,7 +68,7 @@ describe.skipIf(!TEST_DB)("sign-in security (database)", () => {
       { email: `nobody-${run}@example.com`, password: "not the password at all" },
       headersFrom("203.0.113.12"),
     );
-    expect(wrong).toEqual({ ok: false, reason: "invalid", message: m.signIn.SIGN_IN_MESSAGES.invalid });
+    expect(wrong).toEqual({ ok: false, reason: "invalid", message: m.signIn.invalidWithAttemptsLeft(4) });
     expect(unknown).toEqual(wrong);
   });
 
@@ -86,6 +77,12 @@ describe.skipIf(!TEST_DB)("sign-in security (database)", () => {
     const results = [];
     for (let i = 0; i < 4; i++)
       results.push(await m.signIn.signInWithPassword({ email, password: `wrong guess number ${i}` }, headersFrom("203.0.113.13")));
+    expect(results.map((r) => !r.ok && r.message)).toEqual([
+      m.signIn.invalidWithAttemptsLeft(3),
+      m.signIn.invalidWithAttemptsLeft(2),
+      m.signIn.invalidWithAttemptsLeft(1),
+      m.signIn.SIGN_IN_MESSAGES.locked,
+    ]);
     expect(results.at(-1)).toEqual({ ok: false, reason: "locked", message: m.signIn.SIGN_IN_MESSAGES.locked });
 
     const correct = await m.signIn.signInWithPassword({ email, password }, headersFrom("203.0.113.14"));

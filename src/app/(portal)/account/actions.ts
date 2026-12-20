@@ -15,6 +15,9 @@ import { getRequestInfo } from "@/lib/auth/request-info";
 import { requireUser } from "@/lib/auth/session";
 import { SIGN_IN_MESSAGES } from "@/lib/auth/sign-in";
 
+const currentPasswordWrong = (attemptsLeft: number) =>
+  `Your current password is incorrect. ${attemptsLeft === 1 ? "1 attempt" : `${attemptsLeft} attempts`} left before changes are paused for 15 minutes.`;
+
 export type ChangePasswordState = {
   status?: "success" | "error";
   message?: string;
@@ -59,8 +62,9 @@ export async function changePasswordAction(_previous: ChangePasswordState, formD
   } catch (error) {
     const code = error instanceof APIError ? (error.body as { code?: string } | undefined)?.code : undefined;
     if (code === "INVALID_PASSWORD") {
-      await recordFailedSignIn(user.email, request.ipAddress);
-      return { status: "error", fieldErrors: { currentPassword: "Your current password is incorrect." } };
+      const { lockedNow, attemptsLeft } = await recordFailedSignIn(user.email, request.ipAddress);
+      if (lockedNow) return { status: "error", message: SIGN_IN_MESSAGES.locked };
+      return { status: "error", fieldErrors: { currentPassword: currentPasswordWrong(attemptsLeft) } };
     }
     if (code === "PASSWORD_COMPROMISED")
       return {

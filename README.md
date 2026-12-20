@@ -14,6 +14,7 @@ Built for the Knight Frank AI & Technology Developer Intern technical challenge.
 | Styling | Tailwind CSS 4 |
 | Database | PostgreSQL (Neon in production) with Drizzle ORM |
 | Sign-in | Better Auth (email and password, database sessions, admin roles) |
+| Maps | d3-geo with Natural Earth outlines (public domain, via `world-atlas`), drawn on the server |
 | Hosting | Vercel |
 
 ## Getting started
@@ -21,7 +22,7 @@ Built for the Knight Frank AI & Technology Developer Intern technical challenge.
 Requires Node 22+ and a Postgres database. A free [Neon](https://neon.tech) database works (no card needed), or Postgres on your machine.
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local     # then fill in the values
 echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> .env.local
 npm run db:setup               # create tables, load the data and create the demo accounts
@@ -39,6 +40,18 @@ npm run dev                    # http://localhost:3000
 | `docs/data-quality-report.md` | Every check, correction and exclusion |
 
 `npm run data:check` re-runs the arithmetic checks on the brochure data (price ÷ size against £ per sq ft, and income against the stated net initial yield) and rewrites the report.
+
+## Navigation
+
+Every browsing view is one page, `/opportunities`, with the choice in the address:
+`/opportunities?region=middle-east&country=AE&asset=industrial`. Any view can be bookmarked or shared,
+the back button works, and the AI assistant can move an investor around by changing the address.
+Unknown or inconsistent values (a country outside the chosen region, say) are dropped.
+
+- **Home:** world map and eight region cards; countries with listings are links, and the Gulf has an enlarged inset.
+- **Region or country overview** (no `asset`): countries and asset-class tiles with counts and price ranges.
+- **Listings** (`asset=all` or an asset class): a simple list until the listing cards and filters are built.
+- **Explorer bar,** pinned on every opportunities page: region, country, asset-class tabs and display currency.
 
 See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](docs/SECURITY.md) for how accounts and data are protected.
 
@@ -61,7 +74,7 @@ See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](d
 - [x] Step 0: project setup
 - [x] Step 1: data extraction, checks, database schema and seed
 - [x] Step 2: brand and secure sign-in
-- [ ] Step 3: portal and region landing page
+- [x] Step 3: world map landing page, region and asset-class navigation, display currency
 - [ ] Step 4: listings, filters and map
 - [ ] Step 5: property detail page
 - [ ] Step 6: AI assistant

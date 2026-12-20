@@ -98,7 +98,7 @@ async function main() {
       await tx.insert(s.assetClasses).values(row).onConflictDoUpdate({ target: s.assetClasses.id, set: row });
     }
     for (const c of countriesJson) {
-      const row = { code: c.code, name: c.name, regionId: c.region_id };
+      const row = { code: c.code, numericCode: c.numeric_code, name: c.name, regionId: c.region_id };
       await tx.insert(s.countries).values(row).onConflictDoUpdate({ target: s.countries.code, set: row });
     }
 

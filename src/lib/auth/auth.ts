@@ -44,6 +44,7 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       company: { type: "string", required: false, input: false },
+      preferredCurrency: { type: "string", required: false, input: false, defaultValue: "GBP" },
     },
   },
 

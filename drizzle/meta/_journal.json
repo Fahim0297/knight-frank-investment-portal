@@ -29,6 +29,13 @@
       "when": 1797549466896,
       "tag": "0003_auth_comments_and_audit_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797721610267,
+      "tag": "0004_display_currency_and_map_codes",
+      "breakpoints": true
     }
   ]
 }

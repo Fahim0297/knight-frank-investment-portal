@@ -27,6 +27,11 @@
   body {
     @apply bg-white font-sans text-kf-charcoal;
   }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-kf-charcoal;
   }
@@ -61,5 +66,58 @@
 @keyframes city-ribbon {
   to {
     transform: translateX(-50%);
+  }
+}
+
+/* World map on the portal home */
+@layer components {
+  .world-map .map-land {
+    fill: #dcdcd5;
+  }
+  .world-map .map-inset {
+    fill: #f7f7f4;
+  }
+  .world-map .map-inset-frame,
+  .world-map .map-inset-source {
+    fill: none;
+    stroke: var(--color-kf-muted);
+    stroke-width: 0.8;
+    pointer-events: none;
+  }
+  .world-map .map-inset-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    fill: var(--color-kf-muted);
+  }
+  .world-map .map-country {
+    cursor: pointer;
+    outline: none;
+  }
+  .world-map .map-country > * {
+    fill: var(--color-kf-charcoal-soft);
+    stroke: #fff;
+    stroke-width: 0.6;
+    transition: fill 150ms;
+  }
+  .world-map .map-country > .map-hit {
+    fill: transparent;
+    stroke: none;
+  }
+  [data-highlighting] .world-map .map-country:not([data-active]) > :not(.map-hit) {
+    fill: #a3a69f;
+  }
+  .world-map .map-country[data-active] > :not(.map-hit) {
+    fill: var(--color-kf-red);
+  }
+  .world-map .map-country:focus-visible > :not(.map-hit) {
+    stroke: var(--color-kf-charcoal);
+    stroke-width: 1.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .world-map .map-country > * {
+      transition: none;
+    }
   }
 }

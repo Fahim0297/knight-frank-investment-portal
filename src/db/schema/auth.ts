@@ -2,6 +2,7 @@
 // follow Better Auth's model, so their TypeScript field names must match it.
 import {
   boolean,
+  char,
   index,
   inet,
   integer,
@@ -12,6 +13,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { currencies } from "./reference-data";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
@@ -27,6 +29,10 @@ export const users = pgTable("users", {
   image: text("image"),
   company: text("company"),
   role: userRole("role").notNull().default("investor"),
+  // Currency prices are shown in; null shows each listing in its own currency
+  preferredCurrency: char("preferred_currency", { length: 3 })
+    .references(() => currencies.code)
+    .default("GBP"),
   banned: boolean("banned").notNull().default(false), // true = access suspended by an admin
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires", { withTimezone: true }),

@@ -18,7 +18,7 @@ How the portal protects accounts and data. Built on [Better Auth](https://www.be
 ## Sign-in
 
 - **No account discovery.** A wrong password and an unknown email give the same message, take the same time (Better Auth hashes even for unknown emails) and count towards lockout in the same way.
-- **Lockout:** 5 failed attempts for an email within 15 minutes locks it for 15 minutes; 20 from one IP address blocks that IP. Counters are stored as SHA-256 hashes (`login_throttle`). Failed current-password checks on the Change password form count too.
+- **Lockout:** 5 failed attempts for an email within 15 minutes locks it for 15 minutes; 20 from one IP address blocks that IP. Counters are stored as SHA-256 hashes (`login_throttle`). Failed current-password checks on the Change password form count too. After a wrong password the message says how many attempts are left; it reads the same for an unknown email, so it reveals nothing about which accounts exist.
 - **Safe redirects:** after sign-in, users only return to pages on this site.
 
 ## Sessions

@@ -11,6 +11,7 @@ export const regions = pgTable("regions", {
 
 export const countries = pgTable("countries", {
   code: char("code", { length: 2 }).primaryKey(), // ISO 3166-1 alpha-2
+  numericCode: char("numeric_code", { length: 3 }).unique(), // ISO 3166-1 numeric, used to match map shapes
   name: text("name").notNull().unique(),
   regionId: text("region_id")
     .notNull()

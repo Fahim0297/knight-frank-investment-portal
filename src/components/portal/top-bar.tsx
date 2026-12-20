@@ -4,7 +4,7 @@ import { AccountMenu } from "./account-menu";
 import { NavLink } from "./top-nav";
 
 // Section links go on the left; Account always sits on the right, before the user menu.
-const SECTION_LINKS = [{ href: "/", label: "Opportunities" }];
+const SECTION_LINKS = [{ href: "/", label: "Opportunities", alsoActiveOn: ["/opportunities"] }];
 
 /** Pinned to the top of every signed-in page. */
 export function TopBar({ user }: { user: { name: string; email: string; role: string } }) {

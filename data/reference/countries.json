@@ -1,131 +1,157 @@
 [
   {
     "code": "GB",
+    "numeric_code": "826",
     "name": "United Kingdom",
     "region_id": "uk"
   },
   {
     "code": "AE",
+    "numeric_code": "784",
     "name": "United Arab Emirates",
     "region_id": "middle-east"
   },
   {
     "code": "SA",
+    "numeric_code": "682",
     "name": "Saudi Arabia",
     "region_id": "middle-east"
   },
   {
     "code": "QA",
+    "numeric_code": "634",
     "name": "Qatar",
     "region_id": "middle-east"
   },
   {
     "code": "BH",
+    "numeric_code": "048",
     "name": "Bahrain",
     "region_id": "middle-east"
   },
   {
     "code": "EG",
+    "numeric_code": "818",
     "name": "Egypt",
     "region_id": "middle-east"
   },
   {
     "code": "DE",
+    "numeric_code": "276",
     "name": "Germany",
     "region_id": "europe"
   },
   {
     "code": "NL",
+    "numeric_code": "528",
     "name": "Netherlands",
     "region_id": "europe"
   },
   {
     "code": "FR",
+    "numeric_code": "250",
     "name": "France",
     "region_id": "europe"
   },
   {
     "code": "ES",
+    "numeric_code": "724",
     "name": "Spain",
     "region_id": "europe"
   },
   {
     "code": "IT",
+    "numeric_code": "380",
     "name": "Italy",
     "region_id": "europe"
   },
   {
     "code": "IE",
+    "numeric_code": "372",
     "name": "Ireland",
     "region_id": "europe"
   },
   {
     "code": "PT",
+    "numeric_code": "620",
     "name": "Portugal",
     "region_id": "europe"
   },
   {
     "code": "SG",
+    "numeric_code": "702",
     "name": "Singapore",
     "region_id": "asia"
   },
   {
     "code": "JP",
+    "numeric_code": "392",
     "name": "Japan",
     "region_id": "asia"
   },
   {
     "code": "HK",
+    "numeric_code": "344",
     "name": "Hong Kong",
     "region_id": "asia"
   },
   {
     "code": "IN",
+    "numeric_code": "356",
     "name": "India",
     "region_id": "asia"
   },
   {
     "code": "AU",
+    "numeric_code": "036",
     "name": "Australia",
     "region_id": "australia"
   },
   {
     "code": "US",
+    "numeric_code": "840",
     "name": "United States",
     "region_id": "usa"
   },
   {
     "code": "KE",
+    "numeric_code": "404",
     "name": "Kenya",
     "region_id": "africa"
   },
   {
     "code": "NG",
+    "numeric_code": "566",
     "name": "Nigeria",
     "region_id": "africa"
   },
   {
     "code": "ZA",
+    "numeric_code": "710",
     "name": "South Africa",
     "region_id": "africa"
   },
   {
     "code": "GH",
+    "numeric_code": "288",
     "name": "Ghana",
     "region_id": "africa"
   },
   {
     "code": "CA",
+    "numeric_code": "124",
     "name": "Canada",
     "region_id": "rest-of-world"
   },
   {
     "code": "BR",
+    "numeric_code": "076",
     "name": "Brazil",
     "region_id": "rest-of-world"
   },
   {
     "code": "NZ",
+    "numeric_code": "554",
     "name": "New Zealand",
     "region_id": "rest-of-world"
   }

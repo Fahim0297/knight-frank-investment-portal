@@ -8,10 +8,14 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireUser } from "@/lib/auth/session";
 import { describeDevice } from "@/lib/describe-device";
 import { revokeOtherSessionsAction, revokeSessionAction } from "./actions";
+import { toDisplayCurrency } from "@/lib/portal/money";
+import { getRatesDate } from "@/lib/portal/queries";
 import { ChangePasswordForm } from "./change-password-form";
+import { PreferencesForm } from "./preferences-form";
 
 export const metadata: Metadata = { title: "Account and security" };
 
+const dateOnly = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Asia/Dubai" });
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" });
 
 export default async function AccountPage() {
@@ -57,6 +61,16 @@ export default async function AccountPage() {
             ))}
           </dl>
           <p className="mt-6 text-sm text-kf-muted">To change your details, contact your Knight Frank relationship manager.</p>
+        </section>
+
+        <section className="mt-6 border border-kf-line bg-white p-8">
+          <h2 className="font-serif text-2xl">Display currency</h2>
+          <p className="mt-2 mb-6 text-sm text-kf-muted">
+            Used for asking prices across the portal. You can also change it from the bar above any listing page.
+          </p>
+          <div className="max-w-md">
+            <PreferencesForm currency={toDisplayCurrency(user.preferredCurrency)} ratesAsOf={dateOnly.format(await getRatesDate())} />
+          </div>
         </section>
 
         <section className="mt-6 border border-kf-line bg-white p-8">
