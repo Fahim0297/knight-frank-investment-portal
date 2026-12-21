@@ -3,48 +3,48 @@
     "id": "asia",
     "name": "Asia",
     "display_order": 1,
-    "summary": "Singapore, Tokyo, Hong Kong and India"
+    "summary": "Grade A offices in Singapore and Mumbai, data centres and logistics in Japan and India, and hotel, retail and life-sciences assets in Osaka, Hong Kong and Singapore."
   },
   {
     "id": "australia",
     "name": "Australia",
     "display_order": 2,
-    "summary": "Sydney, Melbourne, Brisbane and Perth"
+    "summary": "One opportunity in each sector, from a premium Sydney office tower and Melbourne logistics to a Gold Coast hotel and an aged-care portfolio."
   },
   {
     "id": "europe",
     "name": "Europe",
     "display_order": 3,
-    "summary": "Core and growth markets across the eurozone and Ireland"
+    "summary": "Led by logistics and data centres across the Netherlands, Germany, France, Spain and Portugal, alongside offices in Paris and Dublin and a hotel in Milan."
   },
   {
     "id": "uk",
     "name": "UK",
     "display_order": 4,
-    "summary": "London, the regions and Scotland"
+    "summary": "Knight Frank Private Office's October 2024 tracker: offices, high-street and retail-park investments, hotels and alternatives across London, the regions and Scotland."
   },
   {
     "id": "usa",
     "name": "USA",
     "display_order": 5,
-    "summary": "Gateway and Sun Belt markets"
+    "summary": "Gateway and Sun Belt assets: a Northern Virginia data centre campus, Dallas distribution, a New York office tower and a Miami hotel."
   },
   {
     "id": "africa",
     "name": "Africa",
     "display_order": 6,
-    "summary": "Kenya, Nigeria, Ghana and South Africa"
+    "summary": "Data centres and logistics in Johannesburg and Nairobi, a Nairobi office, an Accra shopping centre, a Cape Town hotel and mixed use in Lagos."
   },
   {
     "id": "middle-east",
     "name": "Middle East",
     "display_order": 7,
-    "summary": "UAE, Saudi Arabia, Qatar, Bahrain and Egypt"
+    "summary": "Logistics and data centres in Dubai and Riyadh, Grade A offices, leased hotels across the Gulf, a Jeddah mall and a Dubai school campus."
   },
   {
     "id": "rest-of-world",
     "name": "Rest of the World",
     "display_order": 8,
-    "summary": "Canada, Brazil and New Zealand"
+    "summary": "Offices in Toronto, logistics in São Paulo, mixed use in Vancouver, and a shopping centre and lakeside hotel in New Zealand."
   }
 ]

@@ -14,7 +14,7 @@ Built for the Knight Frank AI & Technology Developer Intern technical challenge.
 | Styling | Tailwind CSS 4 |
 | Database | PostgreSQL (Neon in production) with Drizzle ORM |
 | Sign-in | Better Auth (email and password, database sessions, admin roles) |
-| Maps | d3-geo with Natural Earth outlines (public domain, via `world-atlas`), drawn on the server |
+| Globe | d3-geo orthographic projection with Natural Earth outlines (public domain, via `world-atlas`); no map service or tiles |
 | Hosting | Vercel |
 
 ## Getting started
@@ -48,7 +48,7 @@ Every browsing view is one page, `/opportunities`, with the choice in the addres
 the back button works, and the AI assistant can move an investor around by changing the address.
 Unknown or inconsistent values (a country outside the chosen region, say) are dropped.
 
-- **Home:** world map and eight region cards; countries with listings are links, and the Gulf has an enlarged inset.
+- **Home:** a slowly turning globe beside the eight region cards. Pointing at or focusing a card turns the globe to that region, highlights its countries and opens the card's description.
 - **Region or country overview** (no `asset`): countries and asset-class tiles with counts and price ranges.
 - **Listings** (`asset=all` or an asset class): a simple list until the listing cards and filters are built.
 - **Explorer bar,** pinned on every opportunities page: region, country, asset-class tabs and display currency.
@@ -74,7 +74,7 @@ See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](d
 - [x] Step 0: project setup
 - [x] Step 1: data extraction, checks, database schema and seed
 - [x] Step 2: brand and secure sign-in
-- [x] Step 3: world map landing page, region and asset-class navigation, display currency
+- [x] Step 3: globe landing page, region and asset-class navigation, display currency
 - [ ] Step 4: listings, filters and map
 - [ ] Step 5: property detail page
 - [ ] Step 6: AI assistant
