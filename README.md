@@ -15,6 +15,7 @@ Built for the Knight Frank AI & Technology Developer Intern technical challenge.
 | Database | PostgreSQL (Neon in production) with Drizzle ORM |
 | Sign-in | Better Auth (email and password, database sessions, admin roles) |
 | Globe | d3-geo orthographic projection with Natural Earth outlines (public domain, via `world-atlas`); no map service or tiles |
+| Documents | pdf-lib builds the Investment Memorandum PDF on the server |
 | Hosting | Vercel |
 
 ## Getting started
@@ -57,6 +58,10 @@ Unknown or inconsistent values (a country outside the chosen region, say) are dr
   asset class changes; cities reset when the geography changes. Counts in the explorer bar and filter panel
   follow the active filters.
 - **Explorer bar,** pinned on every opportunities page: region, country, asset-class tabs and display currency.
+- **Property detail** (`/opportunities/<slug>`): photo, key figures in the display currency (with the listing's own
+  currency beneath), investment summary, key highlights, location, further details and similar opportunities.
+  The sidebar holds the brief's future-functionality journeys: sign a confidentiality agreement, download a
+  watermarked Investment Memorandum built as a PDF on request, and "Speak to Knight Frank". No emails are sent.
 
 See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](docs/SECURITY.md) for how accounts and data are protected.
 
@@ -81,7 +86,7 @@ See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](d
 - [x] Step 2: brand and secure sign-in
 - [x] Step 3: globe landing page, region and asset-class navigation, display currency
 - [x] Step 4: listing cards, search, filters, sorting and pages
-- [ ] Step 5: property detail page
+- [x] Step 5: property detail page, NDA, Investment Memorandum and enquiries
 - [ ] Step 6: AI assistant
 - [ ] Step 7: shortlist, compare, recently viewed, recommendations, admin
 - [ ] Step 8: polish, tests and deployment

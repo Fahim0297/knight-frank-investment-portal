@@ -22,6 +22,12 @@ erDiagram
     properties ||--o{ property_images : has
     properties ||--o{ property_highlights : has
     properties ||--o{ property_data_notes : "audited by"
+    users ||--o{ nda_agreements : signs
+    properties ||--o{ nda_agreements : "covered by"
+    users ||--o{ im_downloads : downloads
+    properties ||--o{ im_downloads : "memorandum of"
+    users ||--o{ enquiries : sends
+    properties |o--o{ enquiries : about
 
     regions { text id PK "middle-east" }
     countries { char code PK "AE" char numeric_code "784" text region_id FK }
@@ -59,6 +65,9 @@ erDiagram
 | `verifications` | Short-lived one-time values used by Better Auth |
 | `login_throttle` | Failed sign-in counters per email and IP, keyed by SHA-256 hash |
 | `audit_events` | Append-only security log (a trigger blocks edits and deletes) |
+| `nda_agreements` | Confidentiality agreements accepted in the portal: one per investor and property, with the typed signature and terms version. Each unlocks that property's Investment Memorandum |
+| `im_downloads` | Every Investment Memorandum download, by investor and property |
+| `enquiries` | "Speak to Knight Frank" requests: topic, email or phone (a phone number is required when phone is chosen), message, and a status the team updates (`new`, `in_progress`, `closed`) |
 
 **View `property_listings`.** A readable summary that joins each listing to its country, region, asset class and currency, and adds `asking_price_gbp`, `asking_price_usd`, `annual_income_gbp`, `size_sq_m` and the cover photo (`cover_image_file`). It hides drafts and archived listings.
 
@@ -112,7 +121,6 @@ order by p.name;
 | `investor_profiles` | Company, relationship manager, preferred regions, asset classes, lot size and target yield |
 | `saved_properties` | Shortlists |
 | `property_views` | Recently viewed, and activity for recommendations |
-| `enquiries`, `nda_requests`, `document_downloads` | Client activity Knight Frank can follow up |
 
 ## Working with the database
 

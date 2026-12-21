@@ -16,7 +16,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: { authInterrupts: true }, // enables forbidden()
   // Bundle the photos with the protected image route
-  outputFileTracingIncludes: { "/api/property-images/[file]": ["./data/images/properties/**"] },
+  outputFileTracingIncludes: {
+    "/api/property-images/[file]": ["./data/images/properties/**"],
+    "/api/investment-memorandum/[slug]": ["./data/images/properties/**", "./public/brand/**"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

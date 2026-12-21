@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Arrow } from "@/components/portal/arrow";
 import { Breadcrumbs, type Crumb } from "@/components/portal/breadcrumbs";
 import { ExplorerBar } from "@/components/portal/explorer-bar";
+import { RememberResults } from "@/components/portal/back-to-results";
 import { ListingSearch } from "@/components/portal/listing-search";
 import { SourceTag } from "@/components/portal/source-tag";
 import { ListingResults } from "./listing-results";
@@ -253,6 +254,7 @@ function Listings({
         <ListingSearch key={view.filters?.q ?? ""} view={view} placeName={place === "All regions" ? "all regions" : place} />
       </div>
       <ListingResults view={view} reference={reference} currency={currency} table={table} />
+      <RememberResults href={explorerHref(view, {})} />
     </section>
   );
 }

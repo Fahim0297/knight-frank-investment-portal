@@ -35,6 +35,8 @@ How the portal protects accounts and data. Built on [Better Auth](https://www.be
 
 Property photos are served from outside `/public` by a route that checks the session and accepts only plain file names, so nothing else on the server can be reached.
 
+The Investment Memorandum route checks the session and that this investor has signed the property's confidentiality agreement (403 otherwise). Each PDF is built on request, watermarked on every page with the investor's name and company, sent with `Cache-Control: private, no-store`, and logged in `im_downloads` and the audit log. Enquiries are limited to five per investor per hour.
+
 ## Browser protections
 
 - **Content Security Policy** with a fresh nonce per request: the browser only runs scripts this app sent. No inline scripts, plugins or framing.
@@ -43,7 +45,7 @@ Property photos are served from outside `/public` by a route that checks the ses
 
 ## Audit log
 
-`audit_events` records sign-ins, failures, lockouts, sign-outs, password changes, admin resets and session revocations, with time, IP and browser. A database trigger makes it append-only: rows cannot be edited or deleted. Passwords, tokens and connection strings are never logged.
+`audit_events` records sign-ins, failures, lockouts, sign-outs, password changes, admin resets, session revocations, NDA signatures, memorandum downloads and enquiries, with time, IP and browser. A database trigger makes it append-only: rows cannot be edited or deleted. Passwords, tokens and connection strings are never logged.
 
 ## Data in the database
 

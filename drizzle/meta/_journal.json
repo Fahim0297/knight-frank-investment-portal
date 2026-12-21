@@ -43,6 +43,13 @@
       "when": 1797846978942,
       "tag": "0005_listings_view_income_and_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797850669225,
+      "tag": "0006_investor_activity",
+      "breakpoints": true
     }
   ]
 }

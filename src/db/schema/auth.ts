@@ -111,6 +111,9 @@ export const auditEventType = pgEnum("audit_event_type", [
   "password_reset_by_admin",
   "sessions_revoked",
   "user_created",
+  "nda_signed",
+  "im_downloaded",
+  "enquiry_sent",
 ]);
 
 // Append-only security log; a trigger (migration 0003) blocks edits and deletes.
