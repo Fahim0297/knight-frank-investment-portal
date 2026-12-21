@@ -50,7 +50,12 @@ Unknown or inconsistent values (a country outside the chosen region, say) are dr
 
 - **Home:** a slowly turning globe beside the eight region cards. Pointing at or focusing a card turns the globe to that region, highlights its countries and opens the card's description.
 - **Region or country overview** (no `asset`): countries and asset-class tiles with counts and price ranges.
-- **Listings** (`asset=all` or an asset class): a simple list until the listing cards and filters are built.
+- **Listings** (`asset=all` or an asset class): listing cards with a filter panel. Filters are in the address too:
+  `q` (search), `city`, `price_min`/`price_max` and `income_min` (GBP), `yield_min`/`yield_max` (%),
+  `size_min`/`size_max` (sq ft), `tenure`, `sort` and `page`. Price and income are picked in the display currency
+  and stored in GBP; sizes are shown in square metres outside the UK and USA. Filters stay when the region or
+  asset class changes; cities reset when the geography changes. Counts in the explorer bar and filter panel
+  follow the active filters.
 - **Explorer bar,** pinned on every opportunities page: region, country, asset-class tabs and display currency.
 
 See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](docs/SECURITY.md) for how accounts and data are protected.
@@ -75,7 +80,7 @@ See [docs/DATABASE.md](docs/DATABASE.md) for the schema and [docs/SECURITY.md](d
 - [x] Step 1: data extraction, checks, database schema and seed
 - [x] Step 2: brand and secure sign-in
 - [x] Step 3: globe landing page, region and asset-class navigation, display currency
-- [ ] Step 4: listings, filters and map
+- [x] Step 4: listing cards, search, filters, sorting and pages
 - [ ] Step 5: property detail page
 - [ ] Step 6: AI assistant
 - [ ] Step 7: shortlist, compare, recently viewed, recommendations, admin

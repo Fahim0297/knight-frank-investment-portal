@@ -22,11 +22,13 @@ function expectedRegionCounts() {
 describe.skipIf(!TEST_DB)("portal data (database)", () => {
   let q: typeof import("@/lib/portal/queries");
   let summaries: typeof import("@/lib/portal/summaries");
+  let filtersModule: typeof import("@/lib/portal/listing-filters");
 
   beforeAll(async () => {
     await prepareTestDatabase();
     q = await import("@/lib/portal/queries");
     summaries = await import("@/lib/portal/summaries");
+    filtersModule = await import("@/lib/portal/listing-filters");
   }, 120_000);
 
   it("counts every region's listings as the data files do", async () => {
@@ -47,11 +49,76 @@ describe.skipIf(!TEST_DB)("portal data (database)", () => {
   });
 
   it("answers the brief's example: Middle East logistics, then Europe hotels", async () => {
-    const logistics = await q.getListings({ regionId: "middle-east", countryCode: null, asset: "industrial" });
-    expect(logistics.length).toBeGreaterThan(0);
-    const hotels = await q.getListings({ regionId: "europe", countryCode: null, asset: "hotels" });
-    expect(hotels.length).toBeGreaterThan(0);
-    expect(hotels.every((l) => l.assetClass === "Hotels")).toBe(true);
+    const logistics = await q.getListingPage({ regionId: "middle-east", countryCode: null, asset: "industrial" });
+    expect(logistics.total).toBeGreaterThan(0);
+    const hotels = await q.getListingPage({ regionId: "europe", countryCode: null, asset: "hotels" });
+    expect(hotels.total).toBeGreaterThan(0);
+    expect(hotels.items.every((l) => l.assetClassId === "hotels" && l.regionId === "europe")).toBe(true);
+  });
+
+  const everything = async (params: Record<string, string | string[]>) => {
+    const filters = { ...filtersModule.parseListingFilters(params), page: 1 };
+    const view = { regionId: null, countryCode: null, asset: "all", filters };
+    const first = await q.getListingPage(view);
+    const rest = await Promise.all(
+      Array.from({ length: first.pageCount - 1 }, (_, i) => q.getListingPage({ ...view, filters: { ...filters, page: i + 2 } })),
+    );
+    return { total: first.total, items: [first, ...rest].flatMap((p) => p.items) };
+  };
+
+  it("filters by yield, price, income, size and tenure", async () => {
+    const r = await everything({ yield_min: "6", price_max: "100000000", tenure: "freehold", size_min: "10000" });
+    expect(r.total).toBe(r.items.length);
+    expect(r.total).toBeGreaterThan(0);
+    for (const l of r.items) {
+      expect(l.netInitialYieldPct).toBeGreaterThanOrEqual(6);
+      expect(l.tenure).toBe("freehold");
+      expect(l.sizeSqFt).toBeGreaterThanOrEqual(10_000);
+    }
+    const income = await everything({ income_min: "1000000" });
+    const { db } = await import("@/db");
+    const { sql } = await import("drizzle-orm");
+    const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from property_listings where annual_income_gbp >= 1000000`);
+    expect(income.total).toBe(n);
+  });
+
+  it("compares prices in GBP whatever the listing's currency", async () => {
+    const r = await everything({ price_min: "50000000" });
+    expect(r.items.some((l) => l.currencyCode !== "GBP")).toBe(true);
+    const { db } = await import("@/db");
+    const { sql } = await import("drizzle-orm");
+    const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from property_listings where asking_price_gbp >= 50000000`);
+    expect(r.total).toBe(n);
+  });
+
+  it("searches every word, and treats % and _ as plain characters", async () => {
+    const r = await everything({ q: "data centre" });
+    expect(r.total).toBeGreaterThan(0);
+    const matches = (l: { name: string; summary: string | null; propertyType: string }) =>
+      `${l.name} ${l.summary} ${l.propertyType}`.toLowerCase();
+    expect(r.items.some((l) => matches(l).includes("data"))).toBe(true);
+    expect(r.total).toBe(5);
+    expect(r.items.map((l) => l.name)).toContain("Ashburn Data Center Campus");
+    expect(q.spellingVariants("center")).toEqual(["center", "centre"]);
+    expect((await everything({ q: "%" })).total).toBeLessThan(10);
+    expect((await everything({ q: "_" })).total).toBe(0);
+    expect(q.escapeLike("50%_a\\b")).toBe("50\\%\\_a\\\\b");
+  });
+
+  it("filters by city and pages through results", async () => {
+    const london = await everything({ city: "London" });
+    expect(london.total).toBeGreaterThan(0);
+    expect(london.items.every((l) => l.city === "London")).toBe(true);
+    const all = await everything({});
+    expect(all.total).toBe(102);
+    expect(new Set(all.items.map((l) => l.referenceCode)).size).toBe(102);
+  });
+
+  it("narrows the explorer's counts with the same filters", async () => {
+    const filters = filtersModule.parseListingFilters({ yield_min: "7" });
+    const cells = await q.getListingCells(filters);
+    const page = await q.getListingPage({ regionId: null, countryCode: null, asset: "all", filters });
+    expect(summaries.rollup(cells).listings).toBe(page.total);
   });
 
   it("gives every listed country a map code", async () => {

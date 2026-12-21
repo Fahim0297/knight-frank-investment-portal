@@ -1,6 +1,6 @@
 // Read-only view: listings joined to country, region, asset class and currency, with GBP
-// and USD prices. Defined in drizzle/0001_listings_view_and_comments.sql.
-import { boolean, char, integer, numeric, pgView, text } from "drizzle-orm/pg-core";
+// and USD prices, income in GBP and the cover photo. Defined in drizzle/0005_listings_view_income_and_photos.sql.
+import { boolean, char, integer, numeric, pgView, text, timestamp } from "drizzle-orm/pg-core";
 
 const num = (name: string) => numeric(name, { mode: "number" });
 
@@ -32,4 +32,9 @@ export const propertyListings = pgView("property_listings", {
   waultYears: num("wault_years"),
   isKnightFrankSale: boolean("is_knight_frank_sale").notNull(),
   isSampleData: boolean("is_sample_data").notNull(),
+  annualIncomeGbp: num("annual_income_gbp"),
+  summary: text("summary"),
+  coverImageFile: text("cover_image_file"),
+  coverImageAlt: text("cover_image_alt"),
+  publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
 }).existing();

@@ -60,7 +60,7 @@ erDiagram
 | `login_throttle` | Failed sign-in counters per email and IP, keyed by SHA-256 hash |
 | `audit_events` | Append-only security log (a trigger blocks edits and deletes) |
 
-**View `property_listings`.** A readable summary that joins each listing to its country, region, asset class and currency, and adds `asking_price_gbp`, `asking_price_usd` and `size_sq_m`. It hides drafts and archived listings.
+**View `property_listings`.** A readable summary that joins each listing to its country, region, asset class and currency, and adds `asking_price_gbp`, `asking_price_usd`, `annual_income_gbp`, `size_sq_m` and the cover photo (`cover_image_file`). It hides drafts and archived listings.
 
 ## Enum values
 

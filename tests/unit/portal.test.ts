@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { explorerHref, parseExplorerParams, type ExplorerReference } from "@/lib/portal/explorer-params";
+import { NO_FILTERS } from "@/lib/portal/listing-filters";
 import { convert, formatMoney, showMoney, toDisplayCurrency, type CurrencyTable } from "@/lib/portal/money";
 
 const table: CurrencyTable = {
@@ -51,6 +52,7 @@ describe("opportunity addresses", () => {
       regionId: "middle-east",
       countryCode: "AE",
       asset: "industrial",
+      filters: NO_FILTERS,
     });
   });
   it("drops unknown or inconsistent values", () => {
@@ -58,11 +60,17 @@ describe("opportunity addresses", () => {
       regionId: "europe",
       countryCode: "DE",
       asset: null,
+      filters: NO_FILTERS,
     });
-    expect(parseExplorerParams({ region: "europe", country: "AE" }, ref)).toEqual({ regionId: "europe", countryCode: null, asset: null });
+    expect(parseExplorerParams({ region: "europe", country: "AE" }, ref)).toEqual({
+      regionId: "europe",
+      countryCode: null,
+      asset: null,
+      filters: NO_FILTERS,
+    });
   });
   it("treats no region as all regions, and accepts 'all' assets", () => {
-    expect(parseExplorerParams({ asset: "all" }, ref)).toEqual({ regionId: null, countryCode: null, asset: "all" });
+    expect(parseExplorerParams({ asset: "all" }, ref)).toEqual({ regionId: null, countryCode: null, asset: "all", filters: NO_FILTERS });
   });
   it("goes from Middle East logistics to Europe hotels in two changes", () => {
     const start = parseExplorerParams({ region: "middle-east", country: "AE", asset: "industrial" }, ref);

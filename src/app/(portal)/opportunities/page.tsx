@@ -4,16 +4,17 @@ import { redirect } from "next/navigation";
 import { Arrow } from "@/components/portal/arrow";
 import { Breadcrumbs, type Crumb } from "@/components/portal/breadcrumbs";
 import { ExplorerBar } from "@/components/portal/explorer-bar";
+import { ListingSearch } from "@/components/portal/listing-search";
 import { SourceTag } from "@/components/portal/source-tag";
+import { ListingResults } from "./listing-results";
 import { requireUser } from "@/lib/auth/session";
 import { countBy, inGeography } from "@/lib/portal/explorer-data";
 import { explorerHref, parseExplorerParams, type ExplorerView } from "@/lib/portal/explorer-params";
-import { DISPLAY_CURRENCY_LABELS, type DisplayCurrency, showMoney, toDisplayCurrency, type CurrencyTable } from "@/lib/portal/money";
+import { DISPLAY_CURRENCY_LABELS, type DisplayCurrency, toDisplayCurrency, type CurrencyTable } from "@/lib/portal/money";
 import {
   explorerReference,
   getCurrencyTable,
   getListingCells,
-  getListings,
   getReference,
   type Reference,
 } from "@/lib/portal/queries";
@@ -44,10 +45,9 @@ export async function generateMetadata({ searchParams }: PageProps<"/opportuniti
 
 export default async function OpportunitiesPage({ searchParams }: PageProps<"/opportunities">) {
   const params = await searchParams;
-  const [{ user }, { reference, view }, cells, table] = await Promise.all([
+  const [{ user }, { reference, view }, table] = await Promise.all([
     requireUser(),
     resolveView(Promise.resolve(params)),
-    getListingCells(),
     getCurrencyTable(),
   ]);
 
@@ -56,6 +56,8 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
   if (canonical !== currentAddress(params)) redirect(canonical);
 
   const currency = toDisplayCurrency(user.preferredCurrency);
+  // Counts in the explorer bar follow the listing filters
+  const cells = await getListingCells(view.filters);
   return (
     <main className="flex-1 bg-kf-stone">
       <ExplorerBar view={view} reference={reference} cells={cells} currency={currency} />
@@ -148,7 +150,11 @@ function Overview({
         </div>
       </div>
 
-      <nav aria-label={region ? "Countries" : "Regions"} className="mt-8">
+      <div className="mt-8 flex">
+        <ListingSearch view={view} placeName={place === "All regions" ? "all regions" : place} />
+      </div>
+
+      <nav aria-label={region ? "Countries" : "Regions"} className="mt-8 lg:mt-14">
         <ul className="flex flex-wrap gap-2">
           {chips.map((chip) => (
             <li key={chip.key}>
@@ -222,8 +228,8 @@ function Overview({
   );
 }
 
-/** Simple list until the listing cards and filters are built. */
-async function Listings({
+/** Listing page: heading, then filters and results. */
+function Listings({
   view,
   reference,
   currency,
@@ -235,74 +241,18 @@ async function Listings({
   table: CurrencyTable;
 }) {
   const { asset, place } = describe(view, reference);
-  const listings = await getListings(view);
-  const title = asset?.name ?? "All asset classes";
-
   return (
     <section className="mx-auto max-w-7xl px-6 py-10">
       <Breadcrumbs trail={trailFor(view, reference, asset?.shortName ?? "All assets")} />
-      <p className="mt-6 text-xs font-medium tracking-[0.18em] text-kf-muted uppercase">{place}</p>
-      <h1 className="mt-2 font-serif text-4xl">{title}</h1>
-      <p className="mt-3 text-sm text-kf-muted">
-        {plural(listings.length, "opportunity", "opportunities")} · prices in {DISPLAY_CURRENCY_LABELS[currency].toLowerCase()}
-      </p>
-
-      {listings.length === 0 ? (
-        <div className="mt-8 border border-kf-line bg-white p-10 text-center">
-          <p className="font-serif text-2xl">
-            {asset ? `Nothing listed under ${asset.shortName} in ${place} right now` : `Nothing listed in ${place} right now`}
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-6 text-sm">
-            {asset && (
-              <Link href={explorerHref(view, { asset: "all" })} className="text-kf-red hover:underline">
-                See every asset class in {place}
-              </Link>
-            )}
-            {(view.regionId || view.countryCode) && (
-              <Link href={explorerHref(view, { regionId: null, countryCode: null })} className="text-kf-red hover:underline">
-                See {asset ? asset.shortName.toLowerCase() : "opportunities"} in all regions
-              </Link>
-            )}
-          </div>
+      <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
+        <div className="shrink-0">
+          <p className="text-xs font-medium tracking-[0.18em] text-kf-muted uppercase">{place}</p>
+          <h1 className="mt-2 font-serif text-4xl">{asset?.name ?? "All asset classes"}</h1>
+          <p className="mt-3 text-sm text-kf-muted">Prices in {DISPLAY_CURRENCY_LABELS[currency].toLowerCase()}</p>
         </div>
-      ) : (
-        <div className="mt-8 overflow-x-auto border border-kf-line bg-white">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-kf-line text-[11px] tracking-[0.12em] text-kf-muted uppercase">
-              <tr>
-                <th scope="col" className="px-5 py-3 font-medium">Property</th>
-                <th scope="col" className="px-5 py-3 font-medium">Location</th>
-                {!asset && <th scope="col" className="px-5 py-3 font-medium">Asset class</th>}
-                <th scope="col" className="px-5 py-3 text-right font-medium">Asking price</th>
-                <th scope="col" className="px-5 py-3 text-right font-medium">Net initial yield</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-kf-line">
-              {listings.map((l) => (
-                <tr key={l.referenceCode}>
-                  <td className="px-5 py-4">
-                    <p className="font-medium">{l.name}</p>
-                    <p className="mt-0.5 flex items-center gap-2 text-xs text-kf-muted">
-                      {l.propertyType}
-                      {l.isSampleData && <SourceTag sample />}
-                    </p>
-                  </td>
-                  <td className="px-5 py-4">
-                    {l.city}, {l.country}
-                  </td>
-                  {!asset && <td className="px-5 py-4">{l.assetClass}</td>}
-                  <td className="px-5 py-4 text-right tabular-nums">
-                    {showMoney(l.askingPrice, l.currencyCode, currency, table) ?? <span className="text-kf-muted">On application</span>}
-                  </td>
-                  <td className="px-5 py-4 text-right tabular-nums">
-                    {l.netInitialYieldPct != null ? `${l.netInitialYieldPct.toFixed(2)}%` : <span className="text-kf-muted">–</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+        <ListingSearch key={view.filters?.q ?? ""} view={view} placeName={place === "All regions" ? "all regions" : place} />
+      </div>
+      <ListingResults view={view} reference={reference} currency={currency} table={table} />
     </section>
   );
 }

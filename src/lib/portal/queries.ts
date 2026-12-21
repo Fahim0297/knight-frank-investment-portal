@@ -1,9 +1,10 @@
 import "server-only";
-import { and, asc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, lte, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { db } from "@/db";
 import { assetClasses, countries, currencies, propertyListings, regions } from "@/db/schema";
 import type { ExplorerReference, ExplorerView } from "./explorer-params";
+import { type ListingFilters, NO_FILTERS, PAGE_SIZE, type Sort } from "./listing-filters";
 import type { CurrencyTable } from "./money";
 import type { ListingCell } from "./summaries";
 
@@ -39,40 +40,78 @@ export const getRatesDate = cache(async (): Promise<Date> => {
   return row.latest;
 });
 
-/** Listing counts and price ranges for every (region, country, asset class) that has listings. */
-export const getListingCells = cache(async (): Promise<ListingCell[]> => {
-  const rows = await db.execute<{
-    region_id: string;
-    country_code: string;
-    asset_class_id: string;
-    listings: number;
-    min_gbp: string | null;
-    max_gbp: string | null;
-    min_local: string | null;
-    max_local: string | null;
-    currencies: string[];
-    all_sample: boolean;
-  }>(sql`
-    select region_id, country_code, asset_class_id,
-           count(*)::int as listings,
-           min(asking_price_gbp) as min_gbp, max(asking_price_gbp) as max_gbp,
-           min(asking_price) as min_local, max(asking_price) as max_local,
-           array_agg(distinct currency_code) as currencies,
-           bool_and(is_sample_data) as all_sample
-    from property_listings
-    group by region_id, country_code, asset_class_id`);
+/** Conditions for the listing filters; region, country and asset class are handled by the caller. */
+export function filterConditions(f: ListingFilters): SQL[] {
+  const l = propertyListings;
+  const where: SQL[] = [];
+  if (f.q) {
+    // Asset-class names are left out: "Industrial, Logistics & Data Centres" would match every warehouse for "data centre"
+    const haystack = sql`concat_ws(' ', ${l.name}, ${l.city}, ${l.area}, ${l.country}, ${l.region}, ${l.propertyType}, ${l.summary})`;
+    for (const word of f.q.split(" ").slice(0, 6)) {
+      const spellings = spellingVariants(word).map((w) => sql`${haystack} ilike ${`%${escapeLike(w)}%`}`);
+      where.push(spellings.length > 1 ? sql`(${sql.join(spellings, sql` or `)})` : spellings[0]);
+    }
+  }
+  if (f.cities.length) where.push(inArray(l.city, f.cities));
+  if (f.priceMin !== null) where.push(gte(l.askingPriceGbp, f.priceMin));
+  if (f.priceMax !== null) where.push(lte(l.askingPriceGbp, f.priceMax));
+  if (f.yieldMin !== null) where.push(gte(l.netInitialYieldPct, f.yieldMin));
+  if (f.yieldMax !== null) where.push(lte(l.netInitialYieldPct, f.yieldMax));
+  if (f.incomeMin !== null) where.push(gte(l.annualIncomeGbp, f.incomeMin));
+  if (f.sizeMin !== null) where.push(gte(l.sizeSqFt, f.sizeMin));
+  if (f.sizeMax !== null) where.push(lte(l.sizeSqFt, f.sizeMax));
+  if (f.tenure.length) where.push(inArray(l.tenure, f.tenure));
+  return where;
+}
+
+/** British and American spellings of -re/-er words, so "centre" also finds "Data Center". */
+export function spellingVariants(word: string): string[] {
+  if (word.length < 5) return [word];
+  if (/re$/i.test(word)) return [word, word.replace(/re$/i, "er")];
+  if (/er$/i.test(word)) return [word, word.replace(/er$/i, "re")];
+  return [word];
+}
+
+/** Escapes LIKE wildcards so a search for "50%" or "a_b" matches those characters literally. */
+export const escapeLike = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+function geographyConditions(view: ExplorerView): SQL[] {
+  const where: SQL[] = [];
+  if (view.regionId) where.push(eq(propertyListings.regionId, view.regionId));
+  if (view.countryCode) where.push(eq(propertyListings.countryCode, view.countryCode));
+  if (view.asset && view.asset !== "all") where.push(eq(propertyListings.assetClassId, view.asset));
+  return where;
+}
+
+/**
+ * Listing counts and price ranges for every (region, country, asset class) that has listings,
+ * optionally narrowed by the listing filters so the explorer's counts match the results.
+ */
+export const getListingCells = cache(async (filters: ListingFilters = NO_FILTERS): Promise<ListingCell[]> => {
+  const l = propertyListings;
+  const rows = await db
+    .select({
+      regionId: l.regionId,
+      countryCode: l.countryCode,
+      assetClassId: l.assetClassId,
+      listings: sql<number>`count(*)::int`,
+      minGbp: sql<string | null>`min(${l.askingPriceGbp})`,
+      maxGbp: sql<string | null>`max(${l.askingPriceGbp})`,
+      minLocal: sql<string | null>`min(${l.askingPrice})`,
+      maxLocal: sql<string | null>`max(${l.askingPrice})`,
+      currencies: sql<string[]>`array_agg(distinct ${l.currencyCode})`,
+      allSample: sql<boolean>`bool_and(${l.isSampleData})`,
+    })
+    .from(l)
+    .where(and(...filterConditions(filters)))
+    .groupBy(l.regionId, l.countryCode, l.assetClassId);
   const num = (v: string | null) => (v == null ? null : Number(v));
   return rows.map((r) => ({
-    regionId: r.region_id,
-    countryCode: r.country_code,
-    assetClassId: r.asset_class_id,
-    listings: r.listings,
-    minGbp: num(r.min_gbp),
-    maxGbp: num(r.max_gbp),
-    minLocal: num(r.min_local),
-    maxLocal: num(r.max_local),
-    currencies: r.currencies,
-    allSample: r.all_sample,
+    ...r,
+    minGbp: num(r.minGbp),
+    maxGbp: num(r.maxGbp),
+    minLocal: num(r.minLocal),
+    maxLocal: num(r.maxLocal),
   }));
 });
 
@@ -88,27 +127,82 @@ export const getRegionCities = cache(async (): Promise<Map<string, string[]>> =>
   return byRegion;
 });
 
-/** Listings for a chosen view, largest first. Step 4 replaces this with full cards and filters. */
-export async function getListings(view: ExplorerView) {
-  const where: SQL[] = [];
-  if (view.regionId) where.push(eq(propertyListings.regionId, view.regionId));
-  if (view.countryCode) where.push(eq(propertyListings.countryCode, view.countryCode));
-  if (view.asset && view.asset !== "all") where.push(eq(propertyListings.assetClassId, view.asset));
-  return db
+const SORT_ORDER: Record<Sort, SQL[]> = {
+  "price-desc": [sql`${propertyListings.askingPriceGbp} desc nulls last`],
+  "price-asc": [sql`${propertyListings.askingPriceGbp} asc nulls last`],
+  "yield-desc": [sql`${propertyListings.netInitialYieldPct} desc nulls last`],
+  "income-desc": [sql`${propertyListings.annualIncomeGbp} desc nulls last`],
+  "size-desc": [sql`${propertyListings.sizeSqFt} desc nulls last`],
+};
+
+/** One page of listings for a view, with the total that match. */
+export async function getListingPage(view: ExplorerView) {
+  const f = view.filters ?? NO_FILTERS;
+  const l = propertyListings;
+  const where = and(...geographyConditions(view), ...filterConditions(f));
+  const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(l).where(where);
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(f.page, pageCount);
+  const items = await db
     .select({
-      referenceCode: propertyListings.referenceCode,
-      slug: propertyListings.slug,
-      name: propertyListings.name,
-      city: propertyListings.city,
-      country: propertyListings.country,
-      assetClass: propertyListings.assetClass,
-      propertyType: propertyListings.propertyType,
-      currencyCode: propertyListings.currencyCode,
-      askingPrice: propertyListings.askingPrice,
-      netInitialYieldPct: propertyListings.netInitialYieldPct,
-      isSampleData: propertyListings.isSampleData,
+      referenceCode: l.referenceCode,
+      slug: l.slug,
+      name: l.name,
+      city: l.city,
+      area: l.area,
+      country: l.country,
+      regionId: l.regionId,
+      assetClassId: l.assetClassId,
+      assetClass: l.assetClass,
+      propertyType: l.propertyType,
+      priceBasis: l.priceBasis,
+      currencyCode: l.currencyCode,
+      askingPrice: l.askingPrice,
+      netInitialYieldPct: l.netInitialYieldPct,
+      annualIncome: l.annualIncome,
+      incomeBasis: l.incomeBasis,
+      sizeSqFt: l.sizeSqFt,
+      sizeSqM: l.sizeSqM,
+      tenure: l.tenure,
+      summary: l.summary,
+      coverImageFile: l.coverImageFile,
+      coverImageAlt: l.coverImageAlt,
+      isSampleData: l.isSampleData,
     })
-    .from(propertyListings)
-    .where(where.length ? and(...where) : undefined)
-    .orderBy(sql`${propertyListings.askingPriceGbp} desc nulls last`, asc(propertyListings.name));
+    .from(l)
+    .where(where)
+    .orderBy(...SORT_ORDER[f.sort], asc(l.name))
+    .limit(PAGE_SIZE)
+    .offset((page - 1) * PAGE_SIZE);
+  return { items, total, page, pageCount };
+}
+
+export type ListingSummary = Awaited<ReturnType<typeof getListingPage>>["items"][number];
+
+/**
+ * Cities and tenures within the chosen geography and asset class, for the filter panel.
+ * Each count applies the other active filters, so it shows what ticking that box would add.
+ */
+export async function getFilterChoices(view: ExplorerView) {
+  const f = view.filters ?? NO_FILTERS;
+  const l = propertyListings;
+  const geography = geographyConditions(view);
+  const [allCities, cityCounts, tenures] = await Promise.all([
+    db.selectDistinct({ city: l.city }).from(l).where(and(...geography)),
+    db
+      .select({ city: l.city, listings: sql<number>`count(*)::int` })
+      .from(l)
+      .where(and(...geography, ...filterConditions({ ...f, cities: [] })))
+      .groupBy(l.city),
+    db
+      .select({ tenure: l.tenure, listings: sql<number>`count(*)::int` })
+      .from(l)
+      .where(and(...geography, ...filterConditions({ ...f, tenure: [] }), isNotNull(l.tenure)))
+      .groupBy(l.tenure),
+  ]);
+  const counts = new Map(cityCounts.map((c) => [c.city, c.listings]));
+  const cities = allCities
+    .map(({ city }) => ({ city, listings: counts.get(city) ?? 0 }))
+    .sort((a, b) => b.listings - a.listings || a.city.localeCompare(b.city));
+  return { cities, tenures: new Map(tenures.map((t) => [t.tenure!, t.listings])) };
 }
