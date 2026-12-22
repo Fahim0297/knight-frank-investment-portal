@@ -50,6 +50,20 @@
       "when": 1797850669225,
       "tag": "0006_investor_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797874984790,
+      "tag": "0007_assistant_queries",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797899300513,
+      "tag": "0008_interest_and_open_models",
+      "breakpoints": true
     }
   ]
 }

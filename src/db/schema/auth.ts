@@ -114,6 +114,7 @@ export const auditEventType = pgEnum("audit_event_type", [
   "nda_signed",
   "im_downloaded",
   "enquiry_sent",
+  "interest_registered",
 ]);
 
 // Append-only security log; a trigger (migration 0003) blocks edits and deletes.

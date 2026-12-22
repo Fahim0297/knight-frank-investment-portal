@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { ENQUIRY_TOPIC_LABELS, ENQUIRY_TOPICS } from "@/lib/portal/investor-rules";
-import { type FormState, sendEnquiryAction, signNdaAction } from "./actions";
+import { type FormState, registerInterestAction, sendEnquiryAction, signNdaAction } from "./actions";
 
 type Props = {
   slug: string;
@@ -14,6 +14,7 @@ type Props = {
   price: string;
   priceLabel: string;
   keyLine: string;
+  interestRegisteredOn: string | null;
   ndaSignedOn: string | null;
   downloads: number;
   lastEnquiryOn: string | null;
@@ -21,7 +22,7 @@ type Props = {
   teamName: string;
 };
 
-/** Sidebar with the three investor journeys: NDA, Investment Memorandum and enquiries. */
+/** Sidebar with the investor journeys: register interest, NDA and Investment Memorandum, and enquiries. */
 export function InvestorActions(props: Props) {
   const router = useRouter();
   const ndaDialog = useRef<HTMLDialogElement>(null);
@@ -45,7 +46,9 @@ export function InvestorActions(props: Props) {
       </div>
 
       <div className="space-y-4 p-6">
-        <div>
+        {!props.ndaSignedOn && <RegisterInterest slug={props.slug} registeredOn={props.interestRegisteredOn} />}
+
+        <div className={props.ndaSignedOn ? "" : "border-t border-kf-line pt-4"}>
           <h2 className="text-sm font-semibold">Investment Memorandum</h2>
           {props.ndaSignedOn ? (
             <>
@@ -97,6 +100,40 @@ export function InvestorActions(props: Props) {
         <EnquiryForm key={enquiryKey} {...props} onClose={() => enquiryDialog.current?.close()} />
       </Modal>
     </div>
+  );
+}
+
+/** One-click lead for investors who want updates before committing to an NDA. */
+function RegisterInterest({ slug, registeredOn }: { slug: string; registeredOn: string | null }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(registerInterestAction.bind(null, slug), {});
+
+  if (registeredOn) {
+    return (
+      <div className="flex gap-3 bg-kf-stone p-4 text-sm" role="status">
+        <svg aria-hidden viewBox="0 0 16 16" className="mt-0.5 h-4 w-4 shrink-0 text-kf-red">
+          <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" />
+        </svg>
+        <p>
+          <span className="font-semibold">Interest registered</span> on {registeredOn}. The deal team will keep you updated on this
+          opportunity.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={action}>
+      <h2 className="text-sm font-semibold">Interested, but not ready to sign?</h2>
+      <p className="mt-1 text-sm text-kf-muted">Register your interest in one click and the deal team will keep you updated.</p>
+      {state.status === "error" && (
+        <div className="mt-3">
+          <Alert tone="error">{state.message}</Alert>
+        </div>
+      )}
+      <Button type="submit" variant="outline" disabled={pending} className="mt-3 w-full justify-center">
+        {pending ? "Registering…" : "Register interest"}
+      </Button>
+    </form>
   );
 }
 
@@ -204,7 +241,9 @@ function EnquiryForm({ slug, propertyName, referenceCode, investor, onClose }: P
   const [state, action, pending] = useActionState<FormState, FormData>(sendEnquiryAction.bind(null, slug), {});
   const [method, setMethod] = useState<"email" | "phone">("email");
   const messageRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => messageRef.current?.focus(), []);
+  useEffect(() => {
+    messageRef.current?.focus();
+  }, []);
 
   if (state.status === "success") {
     return (

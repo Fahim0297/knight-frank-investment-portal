@@ -1,4 +1,4 @@
-// NDA agreements, memorandum and enquiries against a seeded Postgres database.
+// Registered interest, NDA agreements, memorandum and enquiries against a seeded Postgres database.
 // Skipped unless TEST_DATABASE_URL points at a disposable database.
 import { PDFDocument } from "pdf-lib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -40,6 +40,16 @@ describe.skipIf(!TEST_DB)("investor journeys (database)", () => {
     const similar = await detailModule.getSimilarListings(detail);
     expect(similar).toHaveLength(3);
     expect(similar.every((s) => s.assetClassId === detail.listing.assetClassId && s.slug !== "eq-bristol")).toBe(true);
+  });
+
+  it("records registered interest once per investor and property", async () => {
+    const detail = (await detailModule.getPropertyDetail("eq-bristol"))!;
+    expect((await detailModule.getInvestorState(userId, detail.id)).interest).toBeNull();
+    expect(await activity.registerInterest(userId, detail.id)).toBe(true);
+    expect(await activity.registerInterest(userId, detail.id)).toBe(false);
+    const { interest } = await detailModule.getInvestorState(userId, detail.id);
+    expect(interest?.registeredAt).toBeInstanceOf(Date);
+    expect(await activity.interestLimitReached(userId)).toBe(false);
   });
 
   it("keeps the memorandum locked until the NDA is signed, and records one agreement", async () => {

@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { ClosestMatchesButton, RefineWithAssistant } from "@/components/assistant/assistant-prompts";
 import { Dropdown } from "@/components/portal/dropdown";
 import { DropdownLink } from "@/components/portal/dropdown-link";
 import { FilterPanel, type FilterChoices, type Option } from "@/components/portal/filter-panel";
 import { ListingCard } from "@/components/portal/listing-card";
 import { explorerHref, type ExplorerView } from "@/lib/portal/explorer-params";
+import { refinePrompts } from "@/lib/assistant/describe";
 import { formatSizeIn, SQ_M_PER_SQ_FT, usesSquareFeet } from "@/lib/portal/format";
 import {
   hasActiveFilters,
@@ -127,9 +129,16 @@ export async function ListingResults({
           </ul>
         )}
 
+        {items.length > 0 && <RefineWithAssistant prompts={refinePrompts(f, total)} />}
+
         {items.length === 0 ? (
           <div className="mt-6 border border-kf-line bg-white p-10 text-center">
             <p className="font-serif text-2xl">No opportunities match {hasActiveFilters(f) ? "these filters" : "this view"}</p>
+            {hasActiveFilters(f) && (
+              <div className="mt-6">
+                <ClosestMatchesButton />
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap justify-center gap-6 text-sm">
               {hasActiveFilters(f) && (
                 <Link href={withFilters({ ...NO_FILTERS, sort: f.sort })} className="text-kf-red hover:underline">

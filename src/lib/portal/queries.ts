@@ -2,6 +2,7 @@ import "server-only";
 import {
   and,
   asc,
+  desc,
   eq,
   gte,
   inArray,
@@ -205,6 +206,23 @@ export async function getListingPage(view: ExplorerView) {
   return { items, total, page, pageCount };
 }
 
+/**
+ * The most recently published listings with photography, for the home page.
+ * Knight Frank's own instructions come first among listings published together, and the
+ * row shows different asset classes where it can.
+ */
+export async function getNewToMarket(count = 3) {
+  const l = propertyListings;
+  const candidates = await db
+    .select(listingSummaryColumns)
+    .from(l)
+    .where(isNotNull(l.coverImageFile))
+    .orderBy(desc(l.publishedAt), desc(l.isKnightFrankSale), sql`${l.netInitialYieldPct} desc nulls last`, asc(l.name))
+    .limit(24);
+  const picked = candidates.filter((c, i) => candidates.findIndex((o) => o.assetClassId === c.assetClassId) === i).slice(0, count);
+  return [...picked, ...candidates.filter((c) => !picked.includes(c))].slice(0, count);
+}
+
 /** Columns a listing card needs. */
 export const listingSummaryColumns = {
   referenceCode: propertyListings.referenceCode,
@@ -231,6 +249,7 @@ export const listingSummaryColumns = {
   coverImageAlt: propertyListings.coverImageAlt,
   isSampleData: propertyListings.isSampleData,
   askingPriceGbp: propertyListings.askingPriceGbp,
+  waultYears: propertyListings.waultYears,
 };
 
 export type ListingSummary = Awaited<

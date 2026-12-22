@@ -22,11 +22,14 @@ erDiagram
     properties ||--o{ property_images : has
     properties ||--o{ property_highlights : has
     properties ||--o{ property_data_notes : "audited by"
+    users ||--o{ interest_registrations : registers
+    properties ||--o{ interest_registrations : "of interest"
     users ||--o{ nda_agreements : signs
     properties ||--o{ nda_agreements : "covered by"
     users ||--o{ im_downloads : downloads
     properties ||--o{ im_downloads : "memorandum of"
     users ||--o{ enquiries : sends
+    users ||--o{ assistant_queries : asks
     properties |o--o{ enquiries : about
 
     regions { text id PK "middle-east" }
@@ -65,8 +68,10 @@ erDiagram
 | `verifications` | Short-lived one-time values used by Better Auth |
 | `login_throttle` | Failed sign-in counters per email and IP, keyed by SHA-256 hash |
 | `audit_events` | Append-only security log (a trigger blocks edits and deletes) |
+| `interest_registrations` | Leads: an investor registered interest in a property with one click, before signing anything. One per investor and property, with a status the team updates (`new`, `in_progress`, `closed`) |
 | `nda_agreements` | Confidentiality agreements accepted in the portal: one per investor and property, with the typed signature and terms version. Each unlocks that property's Investment Memorandum |
 | `im_downloads` | Every Investment Memorandum download, by investor and property |
+| `assistant_queries` | Questions asked of the assistant: the words, the portal search they became, how many listings matched, and whether the built-in rules or a language model (named in `model`) read them |
 | `enquiries` | "Speak to Knight Frank" requests: topic, email or phone (a phone number is required when phone is chosen), message, and a status the team updates (`new`, `in_progress`, `closed`) |
 
 **View `property_listings`.** A readable summary that joins each listing to its country, region, asset class and currency, and adds `asking_price_gbp`, `asking_price_usd`, `annual_income_gbp`, `size_sq_m` and the cover photo (`cover_image_file`). It hides drafts and archived listings.
@@ -83,7 +88,11 @@ erDiagram
 | `occupancy` | vacant, single_let, multi_let, part_let, owner_operated, unknown |
 | `data_source` | knight_frank_brochure, illustrative_sample |
 | `user_role` | investor, admin |
-| `audit_event_type` | sign_in_succeeded, sign_in_failed, sign_in_blocked, signed_out, password_changed, password_reset_by_admin, sessions_revoked, user_created |
+| `audit_event_type` | sign_in_succeeded, sign_in_failed, sign_in_blocked, signed_out, password_changed, password_reset_by_admin, sessions_revoked, user_created, nda_signed, im_downloaded, enquiry_sent, interest_registered |
+| `enquiry_status` | new, in_progress, closed (enquiries and registered interest) |
+| `enquiry_topic` | further_information, arrange_call, arrange_viewing, pricing_and_terms |
+| `contact_method` | email, phone |
+| `assistant_engine` | rules, language_model |
 
 ## Example queries
 

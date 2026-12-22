@@ -5,6 +5,7 @@ import { db } from "@/db";
 import {
   enquiries,
   imDownloads,
+  interestRegistrations,
   ndaAgreements,
   properties,
   propertyDataNotes,
@@ -84,7 +85,11 @@ export async function getSimilarListings(detail: PropertyDetail, limit = 3): Pro
 
 /** The investor's NDA, downloads and latest enquiry for one property. */
 export async function getInvestorState(userId: string, propertyId: string) {
-  const [[nda], [downloads], [enquiry]] = await Promise.all([
+  const [[interest], [nda], [downloads], [enquiry]] = await Promise.all([
+    db
+      .select({ registeredAt: interestRegistrations.registeredAt })
+      .from(interestRegistrations)
+      .where(and(eq(interestRegistrations.userId, userId), eq(interestRegistrations.propertyId, propertyId))),
     db
       .select({ agreedAt: ndaAgreements.agreedAt, signedName: ndaAgreements.signedName })
       .from(ndaAgreements)
@@ -100,5 +105,5 @@ export async function getInvestorState(userId: string, propertyId: string) {
       .orderBy(desc(enquiries.createdAt))
       .limit(1),
   ]);
-  return { nda: nda ?? null, downloads: downloads.count, lastEnquiry: enquiry ?? null };
+  return { interest: interest ?? null, nda: nda ?? null, downloads: downloads.count, lastEnquiry: enquiry ?? null };
 }

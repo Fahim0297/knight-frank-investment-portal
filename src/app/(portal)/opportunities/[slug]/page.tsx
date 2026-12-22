@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { AskForSimilar } from "@/components/assistant/assistant-prompts";
 import { AssetIllustration } from "@/components/portal/asset-illustration";
 import { BackToResults } from "@/components/portal/back-to-results";
 import { Breadcrumbs } from "@/components/portal/breadcrumbs";
 import { ListingCard } from "@/components/portal/listing-card";
 import { LocationGlobe } from "@/components/portal/location-globe";
 import { SourceTag } from "@/components/portal/source-tag";
+import { similarQuestion } from "@/lib/assistant/describe";
 import { requireUser } from "@/lib/auth/session";
 import { explorerHref } from "@/lib/portal/explorer-params";
 import { formatSqFt, formatYield, incomeLabel, priceLabel, SQ_M_PER_SQ_FT, tenureLabel, usesSquareFeet } from "@/lib/portal/format";
@@ -115,6 +117,7 @@ export default async function PropertyPage({ params }: PageProps<"/opportunities
             ]
               .filter(Boolean)
               .join(" · ")}
+            interestRegisteredOn={investor.interest ? dateOnly.format(investor.interest.registeredAt) : null}
             ndaSignedOn={investor.nda ? dateOnly.format(investor.nda.agreedAt) : null}
             downloads={investor.downloads}
             lastEnquiryOn={investor.lastEnquiry ? dateOnly.format(investor.lastEnquiry.createdAt) : null}
@@ -193,6 +196,8 @@ export default async function PropertyPage({ params }: PageProps<"/opportunities
           </section>
 
           <FurtherDetails detail={detail} />
+
+          <AskForSimilar question={similarQuestion(l, region?.name ?? null, table)} />
         </div>
 
       </div>

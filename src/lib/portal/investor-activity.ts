@@ -1,8 +1,26 @@
 import "server-only";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { enquiries, imDownloads, ndaAgreements } from "@/db/schema";
-import { ENQUIRIES_PER_HOUR, NDA_TERMS_VERSION } from "./investor-rules";
+import { enquiries, imDownloads, interestRegistrations, ndaAgreements } from "@/db/schema";
+import { ENQUIRIES_PER_HOUR, INTEREST_REGISTRATIONS_PER_HOUR, NDA_TERMS_VERSION } from "./investor-rules";
+
+/** Records a lead; registering again keeps the first date. Returns true when newly registered. */
+export async function registerInterest(userId: string, propertyId: string) {
+  const inserted = await db
+    .insert(interestRegistrations)
+    .values({ userId, propertyId })
+    .onConflictDoNothing({ target: [interestRegistrations.userId, interestRegistrations.propertyId] })
+    .returning({ id: interestRegistrations.id });
+  return inserted.length > 0;
+}
+
+export async function interestLimitReached(userId: string) {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(interestRegistrations)
+    .where(and(eq(interestRegistrations.userId, userId), gte(interestRegistrations.registeredAt, sql`now() - interval '1 hour'`)));
+  return row.count >= INTEREST_REGISTRATIONS_PER_HOUR;
+}
 
 /** When the investor signed this property's NDA, or null if they have not. */
 export async function ndaSignedAt(userId: string, propertyId: string): Promise<Date | null> {

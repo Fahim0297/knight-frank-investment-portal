@@ -35,6 +35,14 @@ export function parseExplorerParams(params: Params, ref: ExplorerReference): Exp
   return { regionId, countryCode, asset, filters: asset ? parseListingFilters(params) : NO_FILTERS };
 }
 
+/** Reads a portal address such as "/opportunities?region=europe&asset=hotels"; null if it is not one. */
+export function explorerParamsFromHref(href: string, ref: ExplorerReference): ExplorerView | null {
+  if (!/^\/opportunities(\?|$)/.test(href) || href.length > 2000) return null;
+  const params: Record<string, string[]> = {};
+  for (const [key, value] of new URLSearchParams(href.split("?")[1] ?? "")) (params[key] ??= []).push(value);
+  return parseExplorerParams(params, ref);
+}
+
 /**
  * Builds a link from the current view with some parts changed. Filters carry over while
  * browsing listings; a new geography clears cities, any change goes back to page 1, and

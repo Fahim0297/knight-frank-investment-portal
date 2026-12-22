@@ -1,28 +1,31 @@
 import Link from "next/link";
 import { Arrow } from "@/components/portal/arrow";
+import { AskBox } from "@/components/assistant/ask-box";
+import { NewToMarket } from "@/components/portal/new-to-market";
 import { RegionExplorer, type RegionCard } from "@/components/portal/region-explorer";
-import { buttonClasses } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireUser } from "@/lib/auth/session";
 import { explorerHref } from "@/lib/portal/explorer-params";
 import { DISPLAY_CURRENCY_LABELS, toDisplayCurrency } from "@/lib/portal/money";
-import { getCurrencyTable, getListingCells, getReference, getRegionCities } from "@/lib/portal/queries";
+import { getCurrencyTable, getListingCells, getNewToMarket, getReference, getRegionCities } from "@/lib/portal/queries";
 import { plural, priceRange, rollup } from "@/lib/portal/summaries";
 
 const ALL = { regionId: null, countryCode: null, asset: null };
 
 export default async function HomePage() {
-  const [{ user }, reference, cells, cities, table] = await Promise.all([
+  const [{ user }, reference, cells, cities, table, newListings] = await Promise.all([
     requireUser(),
     getReference(),
     getListingCells(),
     getRegionCities(),
     getCurrencyTable(),
+    getNewToMarket(),
   ]);
   const currency = toDisplayCurrency(user.preferredCurrency);
   const firstName = user.name.split(" ")[0];
   const everything = rollup(cells);
   const listedCountries = new Set(cells.map((c) => c.countryCode));
+  const browseHref = explorerHref(ALL, { asset: "all" });
 
   const regionCards: RegionCard[] = reference.regions.map((region) => {
     const inRegion = cells.filter((c) => c.regionId === region.id);
@@ -46,18 +49,15 @@ export default async function HomePage() {
     <main className="flex-1 bg-kf-stone">
       <section className="mx-auto max-w-7xl px-6 pt-14 pb-8">
         <Eyebrow className="text-kf-muted">Welcome, {firstName}</Eyebrow>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h1 className="font-serif text-4xl md:text-5xl">Where would you like to invest?</h1>
-            <p className="mt-4 max-w-2xl text-lg text-kf-muted">
-              {plural(everything.listings, "commercial opportunity", "commercial opportunities")} across{" "}
-              {plural(listedCountries.size, "country", "countries")}. Choose a region to begin.
-            </p>
-          </div>
-          <Link href={explorerHref(ALL, { asset: "all" })} className={buttonClasses("outline", "md", "group")}>
-            Browse all opportunities
-            <Arrow className="h-4 w-4" />
-          </Link>
+        <h1 className="mt-3 max-w-4xl font-serif text-4xl md:text-5xl">Find your next trusted investment, anywhere in the world</h1>
+        <p className="mt-4 max-w-4xl text-lg text-kf-muted">
+          Explore {plural(everything.listings, "commercial opportunity", "commercial opportunities")} across{" "}
+          {plural(listedCountries.size, "country", "countries")}
+          <span className="hidden lg:inline">, from London offices to Gulf logistics</span>.
+          <span className="block">Choose a region below, or ask our AI Assistant what you are looking for.</span>
+        </p>
+        <div className="mt-8">
+          <AskBox browseHref={browseHref} />
         </div>
       </section>
 
@@ -69,6 +69,14 @@ export default async function HomePage() {
           {currency === "LOCAL" ? "" : ` (${currency})`}. You can change this in your account settings.
         </p>
       </section>
+
+      <NewToMarket
+        listings={newListings}
+        assetNames={new Map(reference.assetClasses.map((a) => [a.id, a.shortName]))}
+        browseHref={browseHref}
+        currency={currency}
+        table={table}
+      />
 
       <section className="border-t border-kf-line bg-white">
         <div className="mx-auto max-w-7xl px-6 py-14">

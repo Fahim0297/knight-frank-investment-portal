@@ -37,6 +37,14 @@ Property photos are served from outside `/public` by a route that checks the ses
 
 The Investment Memorandum route checks the session and that this investor has signed the property's confidentiality agreement (403 otherwise). Each PDF is built on request, watermarked on every page with the investor's name and company, sent with `Cache-Control: private, no-store`, and logged in `im_downloads` and the audit log. Enquiries are limited to five per investor per hour.
 
+The assistant runs as a server action that checks the session, accepts questions of up to 500 characters and only
+portal addresses (`/opportunities…`) as context, and allows 30 questions per investor per 10 minutes. If an open
+language model is configured, only the question, the previous search and the lists of region, country and asset-class
+codes are sent to it; no listing data, names or emails. Its answer must match a strict schema and can only set search
+filters, which the database then applies, so a question written to manipulate the model can at worst produce an odd
+search. The model's address must use https (except a server on the same computer), and its key is sent only as a
+bearer token and never logged. Groq processes questions in the United States; Ollama keeps them on the machine.
+
 ## Browser protections
 
 - **Content Security Policy** with a fresh nonce per request: the browser only runs scripts this app sent. No inline scripts, plugins or framing.

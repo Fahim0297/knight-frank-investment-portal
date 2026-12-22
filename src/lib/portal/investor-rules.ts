@@ -42,3 +42,4 @@ export const enquiryForm = z
 
 /** Enquiries one investor may send in an hour, so the form cannot be used to flood the team. */
 export const ENQUIRIES_PER_HOUR = 5;
+export const INTEREST_REGISTRATIONS_PER_HOUR = 20;
