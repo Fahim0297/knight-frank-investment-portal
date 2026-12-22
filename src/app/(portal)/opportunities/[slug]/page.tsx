@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AskForSimilar } from "@/components/assistant/assistant-prompts";
 import { AssetIllustration } from "@/components/portal/asset-illustration";
+import { ShortlistButton } from "@/components/portal/shortlist-button";
 import { BackToResults } from "@/components/portal/back-to-results";
 import { Breadcrumbs } from "@/components/portal/breadcrumbs";
 import { ListingCard } from "@/components/portal/listing-card";
@@ -11,22 +12,16 @@ import { SourceTag } from "@/components/portal/source-tag";
 import { similarQuestion } from "@/lib/assistant/describe";
 import { requireUser } from "@/lib/auth/session";
 import { explorerHref } from "@/lib/portal/explorer-params";
-import { formatSqFt, formatYield, incomeLabel, priceLabel, SQ_M_PER_SQ_FT, tenureLabel, usesSquareFeet } from "@/lib/portal/format";
+import { formatSqFt, formatYield, incomeLabel, occupancyLabel, priceLabel, SQ_M_PER_SQ_FT, tenureLabel, usesSquareFeet } from "@/lib/portal/format";
 import { type CurrencyTable, type DisplayCurrency, formatMoney, showMoney, toDisplayCurrency } from "@/lib/portal/money";
 import { getInvestorState, getPropertyDetail, getSimilarListings, type PropertyDetail } from "@/lib/portal/property-detail";
 import { getCurrencyTable, getRatesDate, getReference } from "@/lib/portal/queries";
+import { getShortlistedSlugs } from "@/lib/portal/shortlist";
 import { propertyImageUrl } from "@/lib/property-images";
 import { InvestorActions } from "./investor-actions";
 
 const ALL = { regionId: null, countryCode: null, asset: null };
 const dateOnly = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Asia/Dubai" });
-const OCCUPANCY: Record<string, string> = {
-  vacant: "Vacant",
-  single_let: "Single let",
-  multi_let: "Multi-let",
-  part_let: "Part let",
-  owner_operated: "Owner operated",
-};
 const SALE_METHOD: Record<string, string> = { private_treaty: "Private treaty", auction: "Auction", share_sale: "Share sale" };
 
 export async function generateMetadata({ params }: PageProps<"/opportunities/[slug]">): Promise<Metadata> {
@@ -47,7 +42,11 @@ export default async function PropertyPage({ params }: PageProps<"/opportunities
 
   const l = detail.listing;
   const currency = toDisplayCurrency(user.preferredCurrency);
-  const [similar, investor] = await Promise.all([getSimilarListings(detail), getInvestorState(user.id, detail.id)]);
+  const [similar, investor, shortlisted] = await Promise.all([
+    getSimilarListings(detail),
+    getInvestorState(user.id, detail.id),
+    getShortlistedSlugs(user.id),
+  ]);
   const region = reference.regions.find((r) => r.id === l.regionId);
   const country = reference.countries.find((c) => c.code === detail.countryCode);
   const asset = reference.assetClasses.find((a) => a.id === l.assetClassId);
@@ -89,7 +88,10 @@ export default async function PropertyPage({ params }: PageProps<"/opportunities
           <p className="text-xs font-medium tracking-[0.18em] text-kf-muted uppercase">
             {[l.area !== l.city ? l.area : null, l.city, l.country].filter(Boolean).join(" · ")}
           </p>
-          <h1 className="mt-2 font-serif text-4xl md:text-5xl">{l.name}</h1>
+          <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
+            <h1 className="font-serif text-4xl md:text-5xl">{l.name}</h1>
+            <ShortlistButton slug={l.slug} name={l.name} shortlisted={shortlisted.has(l.slug)} variant="button" />
+          </div>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
             <span className="bg-white px-2.5 py-1 text-[11px] font-medium tracking-[0.12em] uppercase">{asset?.shortName ?? l.assetClass}</span>
             <span className="text-kf-muted">{l.propertyType}</span>
@@ -211,6 +213,7 @@ export default async function PropertyPage({ params }: PageProps<"/opportunities
                 <li key={s.referenceCode}>
                   <ListingCard
                     listing={s}
+                    shortlisted={shortlisted.has(s.slug)}
                     assetShortName={reference.assetClasses.find((a) => a.id === s.assetClassId)?.shortName ?? s.assetClass}
                     currency={currency}
                     table={table}
@@ -276,7 +279,7 @@ function FurtherDetails({ detail }: { detail: PropertyDetail }) {
   const l = detail.listing;
   const rows: [string, React.ReactNode][] = [
     ["Tenants", detail.tenants],
-    ["Occupancy", OCCUPANCY[detail.occupancy] ?? null],
+    ["Occupancy", occupancyLabel(detail.occupancy)],
     ["WAULT to break", detail.waultToBreakYears != null ? `${detail.waultToBreakYears} years` : null],
     ["Units", detail.unitCount],
     ["Rooms", detail.roomCount],

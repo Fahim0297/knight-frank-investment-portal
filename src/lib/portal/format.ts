@@ -28,3 +28,12 @@ export const priceLabel = (basis: string) =>
 
 export const incomeLabel = (basis: string | null) =>
   basis === "net_operating_income" ? "Net operating income" : basis === "estimated_rental_value" ? "Estimated rental value" : "Net income";
+
+const OCCUPANCY_LABELS: Record<string, string> = {
+  vacant: "Vacant",
+  single_let: "Single let",
+  multi_let: "Multi-let",
+  part_let: "Part let",
+  owner_operated: "Owner operated",
+};
+export const occupancyLabel = (occupancy: string | null) => (occupancy ? (OCCUPANCY_LABELS[occupancy] ?? null) : null);

@@ -9,6 +9,7 @@ import { ListingSearch } from "@/components/portal/listing-search";
 import { SourceTag } from "@/components/portal/source-tag";
 import { ListingResults } from "./listing-results";
 import { requireUser } from "@/lib/auth/session";
+import { getShortlistedSlugs } from "@/lib/portal/shortlist";
 import { countBy, inGeography } from "@/lib/portal/explorer-data";
 import { explorerHref, parseExplorerParams, type ExplorerView } from "@/lib/portal/explorer-params";
 import { DISPLAY_CURRENCY_LABELS, type DisplayCurrency, toDisplayCurrency, type CurrencyTable } from "@/lib/portal/money";
@@ -58,14 +59,14 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
 
   const currency = toDisplayCurrency(user.preferredCurrency);
   // Counts in the explorer bar follow the listing filters
-  const cells = await getListingCells(view.filters);
+  const [cells, shortlisted] = await Promise.all([getListingCells(view.filters), getShortlistedSlugs(user.id)]);
   return (
     <main className="flex-1 bg-kf-stone">
       <ExplorerBar view={view} reference={reference} cells={cells} currency={currency} />
       {view.asset === null ? (
         <Overview view={view} reference={reference} cells={cells} currency={currency} table={table} />
       ) : (
-        <Listings view={view} reference={reference} currency={currency} table={table} />
+        <Listings view={view} reference={reference} currency={currency} table={table} shortlisted={shortlisted} />
       )}
     </main>
   );
@@ -235,11 +236,13 @@ function Listings({
   reference,
   currency,
   table,
+  shortlisted,
 }: {
   view: ExplorerView;
   reference: Reference;
   currency: DisplayCurrency;
   table: CurrencyTable;
+  shortlisted: Set<string>;
 }) {
   const { asset, place } = describe(view, reference);
   return (
@@ -253,7 +256,7 @@ function Listings({
         </div>
         <ListingSearch key={view.filters?.q ?? ""} view={view} placeName={place === "All regions" ? "all regions" : place} />
       </div>
-      <ListingResults view={view} reference={reference} currency={currency} table={table} />
+      <ListingResults view={view} reference={reference} currency={currency} table={table} shortlisted={shortlisted} />
       <RememberResults href={explorerHref(view, {})} />
     </section>
   );

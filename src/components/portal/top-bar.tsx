@@ -7,7 +7,7 @@ import { NavLink } from "./top-nav";
 const SECTION_LINKS = [{ href: "/", label: "Opportunities", alsoActiveOn: ["/opportunities"] }];
 
 /** Pinned to the top of every signed-in page. */
-export function TopBar({ user }: { user: { name: string; email: string; role: string } }) {
+export function TopBar({ user, shortlistCount }: { user: { name: string; email: string; role: string }; shortlistCount: number }) {
   return (
     <header className="sticky top-0 z-40 bg-kf-charcoal text-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
@@ -19,13 +19,14 @@ export function TopBar({ user }: { user: { name: string; email: string; role: st
             {SECTION_LINKS.map((link) => (
               <NavLink key={link.href} {...link} />
             ))}
+            <NavLink href="/shortlist" label="Shortlist" count={shortlistCount} />
           </nav>
         </div>
         <div className="flex h-full items-center gap-8">
           <nav aria-label="Account" className="hidden h-full md:flex">
             <NavLink href="/account" label="Account" />
           </nav>
-          <AccountMenu user={user} />
+          <AccountMenu user={user} shortlistCount={shortlistCount} />
         </div>
       </div>
     </header>

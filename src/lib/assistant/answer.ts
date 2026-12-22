@@ -5,9 +5,8 @@ import { db } from "@/db";
 import { assistantQueries, propertyListings } from "@/db/schema";
 import { env } from "@/lib/env";
 import { explorerHref, explorerParamsFromHref, type ExplorerView } from "@/lib/portal/explorer-params";
-import { formatSize, formatYield, tenureLabel } from "@/lib/portal/format";
 import { NO_FILTERS } from "@/lib/portal/listing-filters";
-import { type CurrencyTable, type DisplayCurrency, showMoney } from "@/lib/portal/money";
+import type { CurrencyTable, DisplayCurrency } from "@/lib/portal/money";
 import { explorerReference, getListingPage, getReference, type ListingSummary } from "@/lib/portal/queries";
 import {
   assetPhrase,
@@ -18,23 +17,13 @@ import {
   RELAXATIONS,
   sortPhrase,
 } from "./describe";
+import { type ResultCard, toCard } from "./cards";
 import { type Intent, interpret, type Lexicon } from "./interpret";
 import { interpretWithModel } from "./language-model";
+import { answerPropertyQuestion } from "./property-answers";
+import { readPropertyQuestion } from "./property-questions";
 
-export type ResultCard = {
-  slug: string;
-  name: string;
-  place: string;
-  asset: string;
-  price: string;
-  yield: string | null;
-  yieldPct: number | null;
-  income: string | null;
-  size: string | null;
-  tenure: string | null;
-  wault: string | null;
-  sample: boolean;
-};
+export type { ResultCard } from "./cards";
 
 export type AssistantReply = {
   text: string;
@@ -49,6 +38,9 @@ export type AssistantReply = {
   alternative: { text: string; href: string } | null;
   suggestions: string[];
   engine: "rules" | "language_model";
+  /** Figures and highlights for a question about one property */
+  facts?: { label: string; value: string }[];
+  highlights?: string[];
 };
 
 export const EXAMPLE_QUESTIONS = [
@@ -62,10 +54,13 @@ const QUESTIONS_PER_WINDOW = 30;
 
 export const getLexiconParts = cache(async () => {
   const reference = await getReference();
-  const cities = await db
-    .selectDistinct({ name: propertyListings.city, countryCode: propertyListings.countryCode, regionId: propertyListings.regionId })
-    .from(propertyListings);
-  return { reference, cities };
+  const [cities, properties] = await Promise.all([
+    db
+      .selectDistinct({ name: propertyListings.city, countryCode: propertyListings.countryCode, regionId: propertyListings.regionId })
+      .from(propertyListings),
+    db.select({ slug: propertyListings.slug, name: propertyListings.name }).from(propertyListings),
+  ]);
+  return { reference, cities, properties };
 });
 
 export async function answerQuestion(input: {
@@ -76,7 +71,7 @@ export async function answerQuestion(input: {
   currency: DisplayCurrency;
   table: CurrencyTable;
 }): Promise<AssistantReply> {
-  const { reference, cities } = await getLexiconParts();
+  const { reference, cities, properties } = await getLexiconParts();
   const ref = explorerReference(reference);
   const names: Names = {
     regions: new Map(reference.regions.map((r) => [r.id, r.name])),
@@ -95,6 +90,25 @@ export async function answerQuestion(input: {
 
   if (await overLimit(input.userId)) {
     return emptyReply("You have asked a lot of questions in the last few minutes. Please wait a moment and try again.");
+  }
+
+  // Questions about particular properties are answered straight from the database
+  const placeNames = [...cities.map((c) => c.name), ...reference.countries.map((c) => c.name), ...reference.regions.map((r) => r.name)];
+  const current = propertyIn(input.stateHref) ?? propertyIn(input.contextHref);
+  const aboutProperty = readPropertyQuestion(input.message, properties, placeNames, current);
+  if (aboutProperty) {
+    const reply = await answerPropertyQuestion(aboutProperty, { assets: names.assets, currency: input.currency, table: input.table });
+    if (reply) {
+      await db.insert(assistantQueries).values({
+        userId: input.userId,
+        message: input.message,
+        engine: "rules",
+        model: null,
+        searchHref: reply.logHref,
+        resultCount: reply.results.length,
+      });
+      return { ...reply.answer, engine: "rules" };
+    }
   }
 
   // The conversation's last search, or the listing page the investor is looking at
@@ -136,20 +150,7 @@ export async function answerQuestion(input: {
   const viewAllHref = explorerHref(view, {});
   const place = placePhrase(view, names);
   const total = page.total;
-  const card = (l: ListingSummary): ResultCard => ({
-    slug: l.slug,
-    name: l.name,
-    place: `${l.city}, ${l.country}`,
-    asset: names.assets.get(l.assetClassId) ?? l.assetClass,
-    price: showMoney(l.askingPrice, l.currencyCode, input.currency, input.table) ?? "On application",
-    yield: formatYield(l.netInitialYieldPct),
-    yieldPct: l.netInitialYieldPct,
-    income: showMoney(l.annualIncome, l.currencyCode, input.currency, input.table),
-    size: formatSize(l.sizeSqFt, l.sizeSqM, l.regionId),
-    tenure: tenureLabel(l.tenure),
-    wault: l.waultYears != null ? `${l.waultYears} yrs` : null,
-    sample: l.isSampleData,
-  });
+  const card = (l: ListingSummary): ResultCard => toCard(l, names.assets, input.currency, input.table);
 
   let text: string;
   let results: ResultCard[] = [];
@@ -209,6 +210,9 @@ export async function answerQuestion(input: {
     engine,
   };
 }
+
+/** The property behind a property page address. */
+const propertyIn = (href: string | null) => href?.match(/^\/opportunities\/([a-z0-9-]{1,120})$/)?.[1] ?? null;
 
 function highlight(top: ListingSummary | undefined, view: ExplorerView & { filters: typeof NO_FILTERS }, card: (l: ListingSummary) => ResultCard) {
   if (!top) return "";

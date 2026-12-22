@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import { askAssistantAction } from "@/app/(portal)/assistant-actions";
 import type { AssistantReply, ResultCard } from "@/lib/assistant/answer";
 import { ASK_EVENT, type AskContext, type AskDetail } from "./events";
 
 type Message = { id: string; role: "user"; text: string } | { id: string; role: "assistant"; reply: AssistantReply };
-type Saved = { messages: Message[]; stateHref: string | null };
+/** askedOn: the page the last answer was given on */
+type Saved = { messages: Message[]; stateHref: string | null; askedOn?: string | null };
 
 const STORAGE_KEY = "kf-portal:assistant";
 const HINT_KEY = "kf-portal:assistant-hint-shown";
@@ -26,6 +28,9 @@ const HINTS = [
   "Compare the top 3 UK offices by yield",
   "Freehold retail in the UK under £20m",
 ];
+// Offered on a property page before the first question
+const ABOUT_THIS_PROPERTY = ["Is it freehold?", "What's the income and WAULT?", "Anything similar?"];
+const PROPERTY_PAGE = /^\/opportunities\/[a-z0-9-]+$/;
 const HINT_DELAY_MS = 4000;
 const HINT_ROTATE_MS = 3500;
 const HINT_VISIBLE_MS = 15000;
@@ -42,6 +47,7 @@ const load = (): Saved => {
 
 /** Chat panel available on every portal page; the conversation lasts for the browser tab. */
 export function AssistantPanel() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // The panel starts closed, so restoring the conversation here does not change the first render
   const [saved, setSaved] = useState<Saved>(() => (typeof window === "undefined" ? { messages: [], stateHref: null } : load()));
@@ -73,11 +79,15 @@ export function AssistantPanel() {
       setText("");
       const id = crypto.randomUUID();
       setSaved((s) => ({ ...s, messages: [...s.messages, { id, role: "user", text: message }] }));
-      // On a listing page the first question starts from what the investor is viewing
-      const onListingPage = window.location.pathname === "/opportunities";
-      const contextHref = context !== "fresh" && onListingPage ? window.location.pathname + window.location.search : null;
+      // The page in view gives a first question its context: a list of results, or a property
+      const page = window.location.pathname;
+      const onPortalPage = page === "/opportunities" || PROPERTY_PAGE.test(page);
+      const contextHref = context !== "fresh" && onPortalPage ? page + window.location.search : null;
       startTransition(async () => {
-        const stateHref = context === "conversation" ? load().stateHref : null;
+        const last = load();
+        // Having moved to another property since the last answer, "it" means the one on screen
+        const movedProperty = PROPERTY_PAGE.test(page) && last.askedOn !== page;
+        const stateHref = context === "conversation" && !movedProperty ? last.stateHref : null;
         let reply: AssistantReply;
         try {
           reply = await askAssistantAction({ message, stateHref, contextHref });
@@ -97,6 +107,7 @@ export function AssistantPanel() {
         }
         setSaved((s) => ({
           stateHref: reply.stateHref ?? s.stateHref,
+          askedOn: page,
           messages: [...s.messages, { id: `${id}-reply`, role: "assistant", reply }],
         }));
       });
@@ -236,9 +247,27 @@ export function AssistantPanel() {
           <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5" aria-live="polite" aria-busy={pending}>
             {saved.messages.length === 0 && (
               <div>
+                {PROPERTY_PAGE.test(pathname) && (
+                  <div className="mb-6">
+                    <p className="text-[11px] font-medium tracking-[0.14em] text-kf-muted uppercase">About this property</p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {ABOUT_THIS_PROPERTY.map((q) => (
+                        <li key={q}>
+                          <button
+                            type="button"
+                            onClick={() => send(q, "page")}
+                            className="border border-kf-line bg-kf-stone/50 px-3 py-2 text-sm transition-colors hover:border-kf-charcoal"
+                          >
+                            {q}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <p className="text-[15px] leading-relaxed">
                   Ask about the opportunities in plain English: region, country or city, asset class, price in any currency, yield, income,
-                  size or tenure. Follow up to refine the answer.
+                  size or tenure. Ask about a property by name, or follow up to refine the answer.
                 </p>
                 <p className="mt-5 text-[11px] font-medium tracking-[0.14em] text-kf-muted uppercase">Try one of these</p>
                 <ul className="mt-2 space-y-2">
@@ -327,6 +356,25 @@ function Answer({ reply, onAsk, onNavigate }: { reply: AssistantReply; onAsk: (q
   return (
     <div className="space-y-3">
       <p className="text-[15px] leading-relaxed">{reply.text}</p>
+
+      {reply.facts && reply.facts.length > 0 && (
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 border border-kf-line px-4 py-3 text-sm">
+          {reply.facts.map((f) => (
+            <div key={f.label} className="min-w-0">
+              <dt className="text-[11px] tracking-[0.06em] text-kf-muted uppercase">{f.label}</dt>
+              <dd className="mt-0.5 font-medium">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {reply.highlights && reply.highlights.length > 0 && (
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed marker:text-kf-red">
+          {reply.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      )}
 
       {reply.chips.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="What I searched for">

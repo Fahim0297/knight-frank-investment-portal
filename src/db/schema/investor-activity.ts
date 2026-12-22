@@ -1,13 +1,28 @@
-// What investors do with a listing: registered interest, confidentiality agreements, memorandum
-// downloads and enquiries to the Knight Frank team.
+// What investors do with a listing: shortlisting, registered interest, confidentiality agreements,
+// memorandum downloads and enquiries to the Knight Frank team.
 import { sql } from "drizzle-orm";
-import { check, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { properties } from "./properties";
 
 export const enquiryTopic = pgEnum("enquiry_topic", ["further_information", "arrange_call", "arrange_viewing", "pricing_and_terms"]);
 export const contactMethod = pgEnum("contact_method", ["email", "phone"]);
 export const enquiryStatus = pgEnum("enquiry_status", ["new", "in_progress", "closed"]);
+
+// Properties an investor has saved to compare or come back to
+export const shortlistItems = pgTable(
+  "shortlist_items",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => properties.id, { onDelete: "cascade" }),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.propertyId] }), index("shortlist_items_property_idx").on(t.propertyId)],
+);
 
 // A lead: the investor asked to hear more about a property without signing anything yet
 export const interestRegistrations = pgTable(

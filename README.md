@@ -58,6 +58,10 @@ Unknown or inconsistent values (a country outside the chosen region, say) are dr
   asset class changes; cities reset when the geography changes. Counts in the explorer bar and filter panel
   follow the active filters.
 - **Explorer bar,** pinned on every opportunities page: region, country, asset-class tabs and display currency.
+- **Shortlist** (`/shortlist`): a heart on every card and property page saves an opportunity (up to 50), with a count
+  in the header. Up to four shortlisted opportunities can be compared side by side on location, asset class, price,
+  yield, income, size, price per sq ft or sq m, tenure, WAULT and occupancy; the highest yield, income and longest WAULT
+  are marked. The choice is kept in the address (`?compare=…`).
 - **Property detail** (`/opportunities/<slug>`): photo, key figures in the display currency (with the listing's own
   currency beneath), investment summary, key highlights, location, further details and similar opportunities.
   The sidebar holds the investor journeys: a one-click "Register interest" for investors not ready to sign (stored as
@@ -75,6 +79,12 @@ criteria as chips, the best matches or a side-by-side comparison, and a link to 
 ("only freehold", "what about Asia?") refine the previous answer; on a listing page the first question starts from
 that page. A search that finds nothing says which single change would bring results back, and shows those listings.
 
+Investors can also interrogate a particular property: "Is Ebro Valley freehold, and what's the WAULT?", "Tell me about
+88 Jermyn Street", "Compare Ebro Valley and Hadrian's Tower" or, on a property page, "Who is it let to?" and "Anything
+similar?". `src/lib/assistant/property-questions.ts` recognises property names (including the short names people use)
+and the facts asked for; the answer is written from that listing's own figures and highlights, and says plainly when the
+particulars are silent. These questions never go to a language model.
+
 - **Built-in rules:** `src/lib/assistant/interpret.ts` reads questions without any AI service, and is always the fallback.
 - **Optional open model:** `src/lib/assistant/language-model.ts` sends the question to an open model through any
   OpenAI-compatible API: Groq's free tier for the hosted demo, or Ollama on your own computer. Models are tried in
@@ -82,6 +92,7 @@ that page. A search that finds nothing says which single change would bring resu
   never sees listing data, so it cannot invent results.
 - Questions are stored in `assistant_queries`; each investor may ask 30 questions per 10 minutes.
 
+The one-page [technical note](docs/TECHNICAL-NOTE.md) covers the stack, key decisions, what was and wasn't built, and what comes next.
 See [docs/DATABASE.md](docs/DATABASE.md) for the schema, [docs/SECURITY.md](docs/SECURITY.md) for how accounts and data are protected, and [docs/PRODUCT-METRICS.md](docs/PRODUCT-METRICS.md) for the measures each feature is built to move.
 
 ## Scripts
@@ -107,5 +118,5 @@ See [docs/DATABASE.md](docs/DATABASE.md) for the schema, [docs/SECURITY.md](docs
 - [x] Step 4: listing cards, search, filters, sorting and pages
 - [x] Step 5: property detail page, NDA, Investment Memorandum and enquiries
 - [x] Step 6: AI conversational search
-- [ ] Step 7: shortlist, compare, recently viewed, recommendations, admin
-- [ ] Step 8: polish, tests and deployment
+- [x] Step 7: shortlist and side-by-side comparison, questions about a property in the assistant
+- [ ] Step 8: deployment on Vercel (Frankfurt) with Neon Postgres

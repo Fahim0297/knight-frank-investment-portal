@@ -22,6 +22,8 @@ erDiagram
     properties ||--o{ property_images : has
     properties ||--o{ property_highlights : has
     properties ||--o{ property_data_notes : "audited by"
+    users ||--o{ shortlist_items : shortlists
+    properties ||--o{ shortlist_items : "saved in"
     users ||--o{ interest_registrations : registers
     properties ||--o{ interest_registrations : "of interest"
     users ||--o{ nda_agreements : signs
@@ -68,6 +70,7 @@ erDiagram
 | `verifications` | Short-lived one-time values used by Better Auth |
 | `login_throttle` | Failed sign-in counters per email and IP, keyed by SHA-256 hash |
 | `audit_events` | Append-only security log (a trigger blocks edits and deletes) |
+| `shortlist_items` | Each investor's shortlist: one row per investor and property, keyed by both, with the date added |
 | `interest_registrations` | Leads: an investor registered interest in a property with one click, before signing anything. One per investor and property, with a status the team updates (`new`, `in_progress`, `closed`) |
 | `nda_agreements` | Confidentiality agreements accepted in the portal: one per investor and property, with the typed signature and terms version. Each unlocks that property's Investment Memorandum |
 | `im_downloads` | Every Investment Memorandum download, by investor and property |

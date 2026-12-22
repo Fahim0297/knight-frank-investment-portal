@@ -7,7 +7,7 @@ import { signOutAction } from "@/app/(auth)/actions";
 
 type MenuUser = { name: string; email: string; role: string };
 
-export function AccountMenu({ user }: { user: MenuUser }) {
+export function AccountMenu({ user, shortlistCount }: { user: MenuUser; shortlistCount: number }) {
   const pathname = usePathname();
   // Remembers the page the menu was opened on, so it closes itself on navigation
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -63,6 +63,10 @@ export function AccountMenu({ user }: { user: MenuUser }) {
             <p className="text-sm font-medium">{user.name}</p>
             <p className="truncate text-xs text-kf-muted">{user.email}</p>
           </div>
+          {/* The header hides its section links on phones */}
+          <Link href="/shortlist" onClick={() => setOpen(false)} className="block px-4 py-3 text-sm hover:bg-kf-stone md:hidden">
+            Your shortlist{shortlistCount ? ` (${shortlistCount})` : ""}
+          </Link>
           <Link href="/account" onClick={() => setOpen(false)} className="block px-4 py-3 text-sm hover:bg-kf-stone">
             Account and security
           </Link>

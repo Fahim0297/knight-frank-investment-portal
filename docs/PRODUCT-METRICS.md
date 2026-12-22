@@ -2,7 +2,8 @@
 
 The portal exists to turn institutional interest into qualified conversations with Knight Frank. Each feature is
 built to move one of four measures, and every measure except saved searches can already be read from the
-database: the portal records questions, registered interest, agreements, downloads and enquiries as they happen.
+database: the portal records questions, shortlists, registered interest, agreements, downloads and enquiries as they
+happen.
 
 | Stage | What the investor does | Measure |
 |---|---|---|
@@ -23,6 +24,8 @@ database: the portal records questions, registered interest, agreements, downloa
 | "Register interest" (one click) | NDA rate | Captures investors not ready to sign as leads the team can follow up |
 | NDA and watermarked Investment Memorandum | NDA rate | Agreement unlocks the memorandum straight away, without waiting for the team |
 | "Ask for similar opportunities" on property pages | Enquiries per listing | Keeps an investor who rejects one listing looking at others like it |
+| Questions about a property in the assistant ("Is it freehold? What's the WAULT?") | Assistant use | Investors check the figures that decide their interest without opening the memorandum |
+| Shortlist and side-by-side comparison | NDA rate | Narrows a search to the few opportunities worth an NDA, and gives the team a strong signal of intent |
 | "Speak to Knight Frank" with topic and preferred contact | Enquiries per listing | Each enquiry arrives already qualified: listing, topic and how to reply |
 | Saved searches with alerts (planned) | Saved searches | Brings investors back when matching stock is listed |
 
@@ -56,6 +59,12 @@ with active as (
 select round(100.0 * count(signed.user_id) / nullif(count(*), 0), 1) as nda_rate_pct
 from active left join signed using (user_id);
 
+-- Shortlisted opportunities that went on to an NDA
+select count(*) as shortlisted, count(n.id) as signed,
+       round(100.0 * count(n.id) / nullif(count(*), 0), 1) as shortlist_to_nda_pct
+from shortlist_items s
+left join nda_agreements n on n.user_id = s.user_id and n.property_id = s.property_id;
+
 -- Registered interest that went on to an NDA
 select count(*) as leads, count(n.id) as signed,
        round(100.0 * count(n.id) / nullif(count(*), 0), 1) as interest_to_nda_pct
@@ -64,6 +73,7 @@ left join nda_agreements n on n.user_id = i.user_id and n.property_id = i.proper
 
 -- Enquiries per listing, beside the earlier steps for the same listing
 select p.reference_code, p.name,
+       (select count(*) from shortlist_items s where s.property_id = p.id) as shortlisted,
        (select count(*) from interest_registrations i where i.property_id = p.id) as interest,
        (select count(*) from nda_agreements n where n.property_id = p.id) as ndas,
        (select count(distinct d.user_id) from im_downloads d where d.property_id = p.id) as memorandum_readers,

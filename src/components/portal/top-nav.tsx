@@ -4,7 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Header link that marks itself as the current page. */
-export function NavLink({ href, label, alsoActiveOn = [] }: { href: string; label: string; alsoActiveOn?: string[] }) {
+export function NavLink({
+  href,
+  label,
+  alsoActiveOn = [],
+  count,
+}: {
+  href: string;
+  label: string;
+  alsoActiveOn?: string[];
+  count?: number;
+}) {
   const pathname = usePathname();
   const matches = (prefix: string) => (prefix === "/" ? pathname === "/" : pathname.startsWith(prefix));
   const active = [href, ...alsoActiveOn].some(matches);
@@ -17,6 +27,12 @@ export function NavLink({ href, label, alsoActiveOn = [] }: { href: string; labe
       }`}
     >
       {label}
+      {count ? (
+        <span className="ml-2 bg-kf-red px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">
+          {count}
+          <span className="sr-only"> saved</span>
+        </span>
+      ) : null}
     </Link>
   );
 }

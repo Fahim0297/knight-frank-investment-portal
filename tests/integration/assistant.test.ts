@@ -77,4 +77,64 @@ describe.skipIf(!TEST_DB)("assistant (database)", () => {
     for (let i = n; i < 30; i++) await ask("offices");
     expect((await ask("offices")).text).toMatch(/^You have asked a lot of questions/);
   });
+
+  describe("questions about particular properties", () => {
+    const EBRO = "/opportunities/ebro-valley-logistics-park-zaragoza";
+    // A second investor, so the questions above don't count towards this one's limit
+    let investorId: string;
+    const ask = (message: string, stateHref: string | null = null, contextHref: string | null = null) =>
+      answer.answerQuestion({ message, stateHref, contextHref, userId: investorId, currency: "GBP", table });
+
+    beforeAll(async () => {
+      const { db } = await import("@/db");
+      const { users } = await import("@/db/schema");
+      [{ id: investorId }] = await db.insert(users).values({ name: "Property Questions", email: `property-q-${Date.now()}@example.com` }).returning({ id: users.id });
+    });
+
+    afterAll(async () => {
+      const { db } = await import("@/db");
+      const { users } = await import("@/db/schema");
+      const { eq } = await import("drizzle-orm");
+      if (investorId) await db.delete(users).where(eq(users.id, investorId));
+    });
+
+    it("answers the facts asked about a named property, then follows up on it", async () => {
+      const r = await ask("Is Ebro Valley freehold, and what's the WAULT?");
+      expect(r.text).toBe("Ebro Valley Logistics Park: It is freehold. The WAULT is 7.2 years.");
+      expect(r.results.map((c) => c.slug)).toEqual(["ebro-valley-logistics-park-zaragoza"]);
+      expect(r.stateHref).toBe(EBRO);
+      expect(r.engine).toBe("rules");
+
+      const income = await ask("What's the income?", r.stateHref);
+      expect(income.text).toMatch(/^Ebro Valley Logistics Park: (Net income|Net operating income|Estimated rental value) is £[\d.]+m a year\.$/);
+    });
+
+    it("gives an overview with figures and highlights when no fact is named", async () => {
+      const ebro = await ask("Tell me about Ebro Valley Logistics Park");
+      expect(ebro.text).toMatch(/^Ebro Valley Logistics Park is an industrial & logistics opportunity in Zaragoza, Spain/);
+      expect(ebro.facts?.map((f) => f.label)).toEqual(expect.arrayContaining(["Net initial yield", "Tenure", "WAULT"]));
+      expect(ebro.highlights?.length).toBeGreaterThan(0);
+    });
+
+    it("uses the property page in view for a short question", async () => {
+      const r = await ask("Is it freehold?", null, EBRO);
+      expect(r.text).toBe("Ebro Valley Logistics Park: It is freehold.");
+      const similar = await ask("Anything similar?", null, EBRO);
+      expect(similar.results.length).toBeGreaterThan(0);
+      expect(similar.results.some((c) => c.slug === "ebro-valley-logistics-park-zaragoza")).toBe(false);
+      expect(similar.viewAllHref).toBe("/opportunities?region=europe&asset=industrial");
+    });
+
+    it("compares named properties side by side", async () => {
+      const r = await ask("Compare Ebro Valley and 88 Jermyn Street");
+      expect(r.comparison).toBe(true);
+      expect(r.results.map((c) => c.slug)).toEqual(["ebro-valley-logistics-park-zaragoza", "88-jermyn-street-london"]);
+    });
+
+    it("still searches when a question on a property page asks for something else", async () => {
+      const r = await ask("Show me hotels in the Middle East", null, EBRO);
+      expect(r.chips).toEqual(expect.arrayContaining(["Hotels", "Middle East"]));
+      expect(r.total).toBeGreaterThan(0);
+    });
+  });
 });

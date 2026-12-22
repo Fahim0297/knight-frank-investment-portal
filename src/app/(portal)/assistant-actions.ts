@@ -9,7 +9,7 @@ import { getCurrencyTable } from "@/lib/portal/queries";
 const portalAddress = z
   .string()
   .max(2000)
-  .regex(/^\/opportunities(\?|$)/)
+  .regex(/^\/opportunities(\/[a-z0-9-]{1,120})?(\?|$)/)
   .nullable();
 
 const question = z.object({

@@ -33,11 +33,14 @@ export async function ListingResults({
   reference,
   currency,
   table,
+  shortlisted,
 }: {
   view: ExplorerView;
   reference: Reference;
   currency: DisplayCurrency;
   table: CurrencyTable;
+  /** Slugs on the investor's shortlist */
+  shortlisted: Set<string>;
 }) {
   const f = view.filters ?? NO_FILTERS;
   const [{ items, total, page, pageCount }, choices] = await Promise.all([getListingPage(view), getFilterChoices(view)]);
@@ -163,6 +166,7 @@ export async function ListingResults({
               <li key={listing.referenceCode}>
                 <ListingCard
                   listing={listing}
+                  shortlisted={shortlisted.has(listing.slug)}
                   assetShortName={assetNames.get(listing.assetClassId) ?? listing.assetClass}
                   currency={currency}
                   table={table}
